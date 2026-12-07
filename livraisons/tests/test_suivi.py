@@ -1,7 +1,9 @@
+from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from clients.models import ProfilClient
 from livraisons.code_remise import code_pour_livraison
 from livraisons.models import Livraison, Livreur
 
@@ -11,11 +13,14 @@ class SuiviLivraisonTests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
+        cls.compte = get_user_model().objects.create_user(username="client_suivi")
+        ProfilClient.objects.create(compte=cls.compte)
         cls.livreur = Livreur.objects.create(
             nom="Livreur Test",
         )
 
     def setUp(self):
+        self.client.force_login(self.compte)
         self.url = reverse("confirmation_livraison")
 
         self.client.post(
@@ -60,13 +65,8 @@ class SuiviLivraisonTests(TestCase):
 
     def test_suivi_sans_commande(self):
         nouveau_client = Client()
-
         response = nouveau_client.get(self.url)
-
-        self.assertRedirects(
-            response,
-            reverse("nouvelle_livraison"),
-        )
+        self.assertRedirects(response, f"{reverse('clients:connexion')}?next={self.url}")
 
     def test_suivi_reference_conservee(self):
         response = self.client.get(self.url)
@@ -81,7 +81,7 @@ class SuiviLivraisonTests(TestCase):
 
         self.assertContains(
             response,
-            str(self.livraison.reference),
+            self.livraison.numero_reference,
         )
 
     def test_affichage_trajet(self):

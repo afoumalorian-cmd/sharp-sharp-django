@@ -1,0 +1,6 @@
+{% if livraison.carte_depart or livraison.carte_arrivee %}
+  <div class="actions position-trajet">
+    {% if livraison.carte_depart %}<a class="bouton" href="{{ livraison.carte_depart }}" target="_blank" rel="noopener noreferrer">Voir le départ sur la carte</a>{% endif %}
+    {% if livraison.carte_arrivee %}<a class="bouton" href="{{ livraison.carte_arrivee }}" target="_blank" rel="noopener noreferrer">Voir l’arrivée sur la carte</a>{% endif %}
+  </div>
+{% endif %}

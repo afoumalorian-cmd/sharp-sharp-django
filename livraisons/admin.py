@@ -6,7 +6,7 @@ from .models import Livraison, Livreur
 @admin.register(Livreur)
 class LivreurAdmin(admin.ModelAdmin):
     list_display = ("nom",)
-    search_fields = ("nom",)
+    search_fields = ("nom", "telephone")
 
 
 @admin.register(Livraison)
@@ -14,6 +14,7 @@ class LivraisonAdmin(admin.ModelAdmin):
 
     # Colonnes affichées dans la liste des livraisons.
     list_display = (
+        "numero_reference",
         "reference",
         "service",
         "depart",
@@ -22,6 +23,7 @@ class LivraisonAdmin(admin.ModelAdmin):
         "livreur",
         "prix_fcfa",
         "creee_le",
+        "prevue_pour",
     )
 
     # Filtres disponibles dans l'administration.
@@ -55,11 +57,35 @@ class LivraisonAdmin(admin.ModelAdmin):
         "depart",
         "arrivee",
         "telephone",
+        "nom_contact",
+        "latitude_depart",
+        "longitude_depart",
+        "latitude_arrivee",
+        "longitude_arrivee",
+        "quartier_depart",
+        "quartier_arrivee",
+        "repere_depart",
+        "repere_arrivee",
+        "categorie_colis",
+        "prevue_pour",
+        "instructions",
         "prix_fcfa",
         "creee_le",
         "motif_incident",
         "incident_signale_le",
     )
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj and obj.service in (Livraison.Service.ACHATS, Livraison.Service.MOTO):
+            return tuple(champ for champ in self.readonly_fields if champ != "prix_fcfa")
+        return self.readonly_fields
+
+    def get_search_results(self, request, queryset, search_term):
+        if search_term.upper().startswith("SS-"):
+            numero = search_term[3:]
+            if numero.isascii() and numero.isdecimal() and len(numero) <= 19:
+                return queryset.filter(pk=int(numero)), False
+        return super().get_search_results(request, queryset, search_term)
 
     def has_add_permission(self, request):
         """Les commandes sont créées depuis l'espace client."""

@@ -1,0 +1,38 @@
+/* Présente les groupes de champs et le récapitulatif sans modale. */
+.page-commande { max-width: 70rem; margin-inline: auto; }
+.grille-demande { align-items: start; gap: 1.15rem; }
+.etapes-demande { display: grid; min-width: 0; gap: 1rem; }
+.formulaire .bloc-demande { margin: 0; padding: 1.1rem; }
+.formulaire .bloc-demande > legend { padding-inline: .5rem; font-size: 1.1rem; }
+.bloc-demande > div + div, .bloc-adresse > div + div { margin-top: .75rem; }
+.bloc-demande > p:not(:empty) { margin-top: .7rem; }
+.bloc-demande [data-message-trajet]:empty { display: none; }
+.grille-adresses, .choix-moment { display: grid; gap: .75rem; }
+.bloc-adresse { min-width: 0; padding: .8rem; border-radius: .65rem; background: #faf9f5; }
+.bloc-adresse h2 { font-size: 1.05rem; }
+.formulaire select {
+  width: 100%;
+  min-height: 46px;
+  padding: .65rem .85rem;
+  border: 1px solid #525252;
+  border-radius: .5rem;
+  background: var(--champ);
+  color: inherit;
+  font: inherit;
+}
+.trajet [data-inverser]:not([hidden]) { display: inline-flex; margin-top: .85rem; }
+.trajet [data-inverser][hidden] { display: none; }
+.actions-position:not([hidden]) { display: flex; flex-wrap: wrap; gap: .45rem; }
+.actions-position [hidden], [data-etat-position]:empty { display: none; }
+[data-etat-position] { margin: .55rem 0 0; }
+.resume-demande { background: #fff7cc; margin-bottom: 0; }
+.resume-demande button { width: 100%; }
+.resume-demande [data-tarif-affiche] { font-size: 1.2rem; font-weight: 750; color: var(--texte); }
+
+@media (min-width: 40rem) {
+  .grille-adresses, .choix-moment { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 60rem) {
+  .grille-demande { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+  .resume-demande { position: sticky; top: 1rem; }
+}

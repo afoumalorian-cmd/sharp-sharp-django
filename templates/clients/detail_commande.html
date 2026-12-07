@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}Suivi de commande{% endblock %}
+
+{% block contenu %}
+  <a class="lien-retour" href="{% url 'clients:mes_commandes' %}">← Mes commandes</a>
+  <h1>Suivi de commande</h1>
+  {% include "livraison_detail.html" %}
+  <a class="bouton" href="{% url 'clients:detail_commande' livraison.reference %}">Actualiser le suivi</a>
+{% endblock %}

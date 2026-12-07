@@ -3,6 +3,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from clients.models import ProfilClient
 from livraisons.code_remise import code_pour_livraison
 from livraisons.models import Livraison, Livreur
 
@@ -12,6 +13,8 @@ class IncidentLivraisonTests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
+        cls.compte_client = get_user_model().objects.create_user(username="client_incident")
+        ProfilClient.objects.create(compte=cls.compte_client)
         cls.utilisateur = get_user_model().objects.create_user(
             username="livreur_test",
         )
@@ -25,6 +28,7 @@ class IncidentLivraisonTests(TestCase):
         self.client.force_login(self.utilisateur)
 
         self.livraison = Livraison.objects.create(
+            client=self.compte_client,
             service=Livraison.Service.COLIS,
             depart="Moungali",
             arrivee="Ouenze",
@@ -40,6 +44,7 @@ class IncidentLivraisonTests(TestCase):
         )
 
         self.client_suivi = Client()
+        self.client_suivi.force_login(self.compte_client)
 
         session = self.client_suivi.session
         session["derniere_livraison"] = {

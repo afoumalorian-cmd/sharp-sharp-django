@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sharp Sharp{% endblock %} · Sharp Sharp</title>
+  <link rel="stylesheet" href="{% static 'css/sharp-sharp.css' %}">
+  {% block ressources %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/interactions.css' %}">
+  <script defer src="{% static 'js/interactions.js' %}"></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete-site">
+    <div class="conteneur barre">
+      <a class="marque" href="{% url 'accueil' %}">
+        <span class="marque-signe" aria-hidden="true">ϟ</span> Sharp Sharp
+      </a>
+      <nav class="navigation{% if user.profil_client %} navigation-client groupe-interactif{% endif %}" aria-label="Navigation principale">
+        {% if user.profil_client %}
+          <a class="navigation-lien element-interactif" href="{% url 'clients:accueil' %}" {% block accueil_active %}{% endblock %}>
+            {% include "icone.html" with nom="accueil" only %}<span>Accueil</span>
+          </a>
+          <a class="navigation-lien element-interactif" href="{% url 'clients:mes_commandes' %}" {% block commandes_active %}{% endblock %}>
+            {% include "icone.html" with nom="commandes" only %}<span>Mes commandes</span>
+          </a>
+          <a class="navigation-lien element-interactif" href="{% url 'clients:mon_compte' %}" {% block compte_active %}{% endblock %}>
+            {% include "icone.html" with nom="profil" only %}<span>Mon profil</span>
+          </a>
+          {% block action_navigation %}<a class="bouton bouton-principal" href="{% url 'nouvelle_livraison' %}">Commander</a>{% endblock %}
+        {% elif user.profil_livreur %}
+          <a class="bouton" href="{% url 'mes_courses' %}">Mes courses</a>
+        {% else %}
+          <a href="{% url 'connexion_livreur' %}">Connexion livreur</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="conteneur">
+    {% for message in messages %}
+      <p class="notification notification-{{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block contenu %}{% endblock %}
+  </main>
+
+  {% include "contact_site.html" %}
+</body>
+</html>

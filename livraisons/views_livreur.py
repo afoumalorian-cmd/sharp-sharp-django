@@ -2,17 +2,22 @@ import re
 from hmac import compare_digest
 
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import F
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import F, Q
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST, require_safe
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from .code_remise import code_pour_livraison
+from .forms import FiltresHistoriqueLivreurForm, InscriptionLivreurForm, ProfilLivreurForm
 from .models import Livraison, Livreur
+from .suivi import formater_prix
 
 
 MAX_TENTATIVES = 5
@@ -37,6 +42,38 @@ ETAPES_SUIVANTES = {
 }
 
 
+@never_cache
+@require_http_methods(["GET", "POST"])
+def inscription(request):
+    if hasattr(request.user, "profil_livreur"):
+        return redirect("mes_courses")
+    compte_existant = hasattr(request.user, "profil_client")
+    classe_formulaire = ProfilLivreurForm if compte_existant else InscriptionLivreurForm
+    form = classe_formulaire(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            compte = request.user if compte_existant else form.save()
+            Livreur.objects.get_or_create(
+                compte=compte, defaults={
+                    "nom": form.cleaned_data["nom"],
+                    "telephone": form.cleaned_data["telephone"],
+                },
+            )
+        if not compte_existant:
+            login(request, compte)
+        return redirect("mes_courses")
+    return render(request, "clients/authentification.html", {
+        "form": form, "livreur": True, "compte_existant": compte_existant,
+    })
+
+
+LIBELLES_MOTO = {
+    Livraison.Statut.AFFECTEE: "Confirmer la prise en charge du passager",
+    Livraison.Statut.RECUPEREE: "Démarrer la course",
+    Livraison.Statut.EN_LIVRAISON: "Terminer la course",
+}
+
+
 def courses_du_livreur(utilisateur):
     if not Livreur.objects.filter(compte=utilisateur).exists():
         raise PermissionDenied("Ce compte n’est associé à aucun livreur.")
@@ -56,9 +93,17 @@ def mes_courses(request):
         remise_bloquee = (
             remise and livraison.tentatives_code_remise >= MAX_TENTATIVES
         )
+        action = ETAPES_SUIVANTES.get(livraison.statut)
+        planifiee = (livraison.statut == Livraison.Statut.AFFECTEE and livraison.prevue_pour
+                     and livraison.prevue_pour > timezone.now())
+        if planifiee:
+            action = None
+        if action and livraison.service == Livraison.Service.MOTO and livraison.statut in LIBELLES_MOTO:
+            action = (action[0], LIBELLES_MOTO[livraison.statut])
         courses.append({
             "livraison": livraison,
-            "action": ETAPES_SUIVANTES.get(livraison.statut),
+            "action": action,
+            "planifiee": planifiee,
             "remise": remise,
             "statut_incident": livraison.statut == Livraison.Statut.INCIDENT,
             "remise_bloquee": remise_bloquee,
@@ -72,6 +117,30 @@ def mes_courses(request):
             "motifs_incident": Livraison.MotifIncident.choices,
         },
     )
+
+
+@never_cache
+@login_required(login_url="connexion_livreur")
+@require_safe
+def historique_livreur(request):
+    courses = courses_du_livreur(request.user).order_by("-creee_le", "-pk")
+    filtres = FiltresHistoriqueLivreurForm(request.GET)
+    if filtres.is_valid():
+        service = filtres.cleaned_data["service"]
+        prise_en_charge = filtres.cleaned_data["prise_en_charge"]
+        if service:
+            courses = courses.filter(service=service)
+        if prise_en_charge:
+            courses = courses.filter(prevue_pour__isnull=prise_en_charge == "maintenant")
+
+    page = Paginator(courses, 10).get_page(request.GET.get("page"))
+    lignes = [
+        (course, formater_prix(course.prix_fcfa) if course.prix_fcfa else "")
+        for course in page
+    ]
+    return render(request, "historique_livreur.html", {
+        "page": page, "lignes": lignes, "filtres": filtres,
+    })
 
 
 @never_cache
@@ -90,6 +159,8 @@ def avancer_course(request, reference):
 
     # Vérifie le statut et l’affectation au moment de l’écriture.
     course = courses.filter(statut=statut_attendu)
+    if statut_attendu == Livraison.Statut.AFFECTEE:
+        course = course.filter(Q(prevue_pour__isnull=True) | Q(prevue_pour__lte=timezone.now()))
 
     if statut_attendu == Livraison.Statut.EN_LIVRAISON:
         code_saisi = request.POST.get("code_remise", "").strip()

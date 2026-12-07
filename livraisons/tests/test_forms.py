@@ -29,9 +29,9 @@ class LivraisonFormTests(TestCase):
 
         self.assertTrue(formulaire.is_valid(), formulaire.errors)
 
-    def test_formulaire_documents_valide(self):
+    def test_formulaire_course_moto_valide(self):
         formulaire = self.creer_formulaire(
-            service=Livraison.Service.DOCUMENTS,
+            service=Livraison.Service.MOTO,
         )
 
         self.assertTrue(formulaire.is_valid(), formulaire.errors)
@@ -154,7 +154,10 @@ class LivraisonFormTests(TestCase):
 
         self.assertEqual(
             set(formulaire.fields),
-            {"service", "depart", "arrivee", "telephone"},
+            {"service", "depart", "arrivee", "telephone", "instructions", "moment",
+             "quartier_depart", "quartier_arrivee", "repere_depart", "repere_arrivee",
+             "nom_contact", "categorie_colis", "prevue_pour", "latitude_depart",
+             "longitude_depart", "latitude_arrivee", "longitude_arrivee"},
         )
 
     def test_construction_livraison_depuis_formulaire(self):

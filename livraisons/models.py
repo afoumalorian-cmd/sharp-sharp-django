@@ -1,13 +1,14 @@
 import uuid
 
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.conf import settings
 
 
 class Livreur(models.Model):
     nom = models.CharField("Nom complet", max_length=120)
+    telephone = models.CharField("téléphone", max_length=13, blank=True)
     compte = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         verbose_name="Compte de connexion",
@@ -27,7 +28,9 @@ class Livreur(models.Model):
 class Livraison(models.Model):
     class Service(models.TextChoices):
         COLIS = "colis", "Colis"
-        DOCUMENTS = "documents", "Documents"
+        DOCUMENTS = "documents", "Documents (colis)"
+        ACHATS = "achats", "Achats express"
+        MOTO = "moto", "Course à moto"
 
     class Statut(models.TextChoices):
         RECUE = "recue", "Commande reçue"
@@ -39,6 +42,12 @@ class Livraison(models.Model):
         RETOUR = "retour", "Retour à effectuer"
         RETOURNEE = "retournee", "Retournée"
 
+    class CategorieColis(models.TextChoices):
+        DOCUMENTS = "documents", "Documents"
+        VETEMENTS = "vetements", "Vêtements"
+        NOURRITURE = "nourriture", "Nourriture"
+        AUTRE = "autre", "Autre colis"
+
     class MotifIncident(models.TextChoices):
         ABSENT = "destinataire_absent", "Destinataire absent"
         ADRESSE = "adresse_introuvable", "Adresse introuvable"
@@ -48,6 +57,31 @@ class Livraison(models.Model):
     service = models.CharField(max_length=12, choices=Service.choices)
     depart = models.CharField("Quartier et repère de départ", max_length=180)
     arrivee = models.CharField("Quartier et repère d’arrivée", max_length=180)
+    quartier_depart = models.CharField("quartier de départ", max_length=80, blank=True)
+    quartier_arrivee = models.CharField("quartier d’arrivée", max_length=80, blank=True)
+    repere_depart = models.CharField("repère de départ", max_length=140, blank=True)
+    repere_arrivee = models.CharField("repère d’arrivée", max_length=140, blank=True)
+    latitude_depart = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+    )
+    longitude_depart = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+    )
+    latitude_arrivee = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+    )
+    longitude_arrivee = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+    )
+    nom_contact = models.CharField("nom du contact", max_length=120, blank=True)
+    categorie_colis = models.CharField(
+        "catégorie du colis", max_length=12, choices=CategorieColis.choices, blank=True,
+    )
+    prevue_pour = models.DateTimeField("prise en charge souhaitée", null=True, blank=True)
     telephone = models.CharField(
         "Téléphone du destinataire",
         max_length=24,
@@ -58,6 +92,7 @@ class Livraison(models.Model):
             )
         ],
     )
+    instructions = models.TextField("Précisions", blank=True, max_length=1000)
     prix_fcfa = models.PositiveIntegerField("Prix en FCFA")
     creee_le = models.DateTimeField("Créée le", auto_now_add=True)
     statut = models.CharField(
@@ -92,6 +127,14 @@ class Livraison(models.Model):
         blank=True,
         related_name="livraisons",
     )
+    client = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="livraisons_client",
+        verbose_name="client",
+    )
 
     class Meta:
         verbose_name = "livraison"
@@ -99,6 +142,46 @@ class Livraison(models.Model):
 
     def __str__(self):
         return str(self.reference)
+
+    @property
+    def adresse_depart(self):
+        return ", ".join(partie for partie in (self.depart, self.quartier_depart, self.repere_depart) if partie)
+
+    @property
+    def adresse_arrivee(self):
+        return ", ".join(partie for partie in (self.arrivee, self.quartier_arrivee, self.repere_arrivee) if partie)
+
+    @property
+    def carte_depart(self):
+        return self._lien_carte(self.latitude_depart, self.longitude_depart)
+
+    @property
+    def carte_arrivee(self):
+        return self._lien_carte(self.latitude_arrivee, self.longitude_arrivee)
+
+    @staticmethod
+    def _lien_carte(latitude, longitude):
+        if latitude is None or longitude is None:
+            return ""
+        return (
+            f"https://www.openstreetmap.org/?mlat={latitude}&mlon={longitude}"
+            f"#map=18/{latitude}/{longitude}"
+        )
+
+    @property
+    def numero_reference(self):
+        return f"SS-{self.pk:06d}" if self.pk is not None else ""
+
+    @property
+    def libelle_statut(self):
+        if self.service == self.Service.MOTO:
+            return {
+                self.Statut.AFFECTEE: "Pilote affecté",
+                self.Statut.RECUPEREE: "Passager pris en charge",
+                self.Statut.EN_LIVRAISON: "Course en cours",
+                self.Statut.LIVREE: "Course terminée",
+            }.get(self.statut, self.get_statut_display())
+        return self.get_statut_display()
 
     def clean(self):
         super().clean()

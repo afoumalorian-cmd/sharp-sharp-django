@@ -1,17 +1,25 @@
 from django.contrib import admin
 from django.contrib.auth.views import LoginView, LogoutView
-from django.urls import path, reverse_lazy
+from django.urls import include, path, reverse_lazy
 
+from clients import views as vues_client
 from livraisons import views, views_livreur
+from livraisons.forms import ConnexionLivreurForm
 
+
+handler403 = "config.erreurs.interdit"
 
 urlpatterns = [
-    path("", views.nouvelle_livraison, name="nouvelle_livraison"),
+    path("", vues_client.accueil, name="accueil"),
+    path("commande/nouvelle/", views.nouvelle_livraison, name="nouvelle_livraison"),
     path("confirmation/", views.confirmation_livraison, name="confirmation_livraison"),
+    path("client/", include("clients.urls")),
+    path("livreur/inscription/", views_livreur.inscription, name="inscription_livreur"),
     path(
         "livreur/connexion/",
         LoginView.as_view(
             template_name="espace_livreur.html",
+            authentication_form=ConnexionLivreurForm,
             extra_context={"page_connexion": True},
             next_page=reverse_lazy("mes_courses"),
         ),
@@ -23,6 +31,7 @@ urlpatterns = [
         name="deconnexion_livreur",
     ),
     path("livreur/", views_livreur.mes_courses, name="mes_courses"),
+    path("livreur/historique/", views_livreur.historique_livreur, name="historique_livreur"),
     path(
         "livreur/course/<uuid:reference>/avancer/",
         views_livreur.avancer_course,

@@ -1,13 +1,21 @@
-from django.test import TestCase
+from django.contrib.auth import get_user_model
+from django.test import Client, TestCase
 from django.urls import reverse
 
+from clients.models import ProfilClient
 from livraisons.models import Livraison
 
 
 class CommandesTests(TestCase):
     """Tests fonctionnels de création des commandes client."""
 
+    @classmethod
+    def setUpTestData(cls):
+        cls.compte = get_user_model().objects.create_user(username="client_commandes")
+        ProfilClient.objects.create(compte=cls.compte)
+
     def setUp(self):
+        self.client.force_login(self.compte)
         self.url = reverse("nouvelle_livraison")
 
         self.donnees_valides = {
@@ -26,6 +34,11 @@ class CommandesTests(TestCase):
                 **modifications,
             },
         )
+
+    def test_commande_guest_rejetee(self):
+        response = Client().post(self.url, self.donnees_valides)
+        self.assertRedirects(response, f"{reverse('clients:connexion')}?next={self.url}")
+        self.assertFalse(Livraison.objects.exists())
 
     def test_page_commande_accessible(self):
         response = self.client.get(self.url)
@@ -72,17 +85,10 @@ class CommandesTests(TestCase):
         self.assertEqual(livraison.arrivee, "Ouenze")
         self.assertEqual(livraison.telephone, "+242060000000")
 
-    def test_creation_commande_documents(self):
-        self.commander(
-            service=Livraison.Service.DOCUMENTS,
-        )
-
-        livraison = Livraison.objects.get()
-
-        self.assertEqual(
-            livraison.service,
-            Livraison.Service.DOCUMENTS,
-        )
+    def test_documents_n_est_plus_un_service_distinct(self):
+        response = self.commander(service=Livraison.Service.DOCUMENTS)
+        self.assertTrue(response.context["form"].has_error("service"))
+        self.assertFalse(Livraison.objects.exists())
 
     def test_tarif_colis(self):
         self.commander(
@@ -93,14 +99,16 @@ class CommandesTests(TestCase):
 
         self.assertEqual(livraison.prix_fcfa, 1500)
 
-    def test_tarif_documents(self):
-        self.commander(
-            service=Livraison.Service.DOCUMENTS,
-        )
-
+    def test_achats_express_avec_liste_et_tarif_a_confirmer(self):
+        response = self.commander(service=Livraison.Service.ACHATS)
+        self.assertTrue(response.context["form"].has_error("instructions"))
+        self.assertFalse(Livraison.objects.exists())
+        self.commander(service=Livraison.Service.ACHATS, instructions="Deux cahiers")
         livraison = Livraison.objects.get()
-
-        self.assertEqual(livraison.prix_fcfa, 1000)
+        self.assertEqual(livraison.client, self.compte)
+        self.assertEqual(livraison.instructions, "Deux cahiers")
+        self.assertEqual(livraison.prix_fcfa, 0)
+        self.assertContains(self.client.get(reverse("confirmation_livraison")), "À confirmer")
 
     def test_tarif_calcule_par_serveur(self):
         # Vérifie que le montant appliqué provient de la grille
@@ -202,7 +210,7 @@ class CommandesTests(TestCase):
         self.commander()
 
         self.commander(
-            service=Livraison.Service.DOCUMENTS,
+            service=Livraison.Service.MOTO,
             depart="Bacongo",
             arrivee="Poto-Poto",
         )
@@ -224,7 +232,7 @@ class CommandesTests(TestCase):
         premiere_reference = Livraison.objects.get().reference
 
         self.commander(
-            service=Livraison.Service.DOCUMENTS,
+            service=Livraison.Service.MOTO,
         )
 
         seconde = Livraison.objects.exclude(

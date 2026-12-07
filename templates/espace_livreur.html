@@ -1,239 +1,8 @@
-<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Espace livreur · Sharp Sharp</title>
+{% extends "livreur_base.html" %}
 
-  <style>
-    :root {
-      color-scheme: dark;
-      --background: #0b0b0b;
-      --surface: #151515;
-      --border: #444;
-      --text: #f7f7f7;
-      --muted: #b9b9b9;
-      --yellow: #ffd400;
-      --error: #ffaaaa;
-    }
+{% block courses_active %}aria-current="page"{% endblock %}
 
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: var(--background);
-      color: var(--text);
-      font: 1rem/1.5 system-ui, sans-serif;
-    }
-
-    .wrap {
-      width: min(100% - 2rem, 44rem);
-      margin-inline: auto;
-    }
-
-    header {
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: .75rem;
-      padding-block: .85rem;
-    }
-
-    .brand {
-      font-weight: 900;
-      letter-spacing: .05em;
-    }
-
-    main {
-      padding-block: clamp(1.5rem, 6vw, 3.5rem);
-    }
-
-    h1 {
-      margin: 0 0 1.25rem;
-      font-size: clamp(2rem, 7vw, 3.25rem);
-    }
-
-    h2 {
-      margin: 0 0 .5rem;
-      font-size: 1.2rem;
-      overflow-wrap: anywhere;
-    }
-
-    p {
-      margin: .5rem 0;
-    }
-
-    .status {
-      color: var(--yellow);
-      font-weight: 800;
-    }
-
-    .muted {
-      color: var(--muted);
-    }
-
-    .reference {
-      overflow-wrap: anywhere;
-    }
-
-    .errorlist,
-    .warning {
-      color: var(--error);
-    }
-
-    /* Notifications et messages de validation */
-
-    .notifications {
-      display: grid;
-      gap: .5rem;
-      margin-bottom: 1rem;
-    }
-
-    .notification {
-      margin: 0;
-      padding: .85rem 1rem;
-      border: 1px solid var(--border);
-      border-radius: .5rem;
-      background: var(--surface);
-    }
-
-    .notification-error {
-      border-color: #ff7777;
-      background: #351717;
-      color: #ffd8d8;
-    }
-
-    .notification-warning {
-      border-color: var(--yellow);
-      background: #292204;
-      color: #fff0b5;
-    }
-
-    .notification-success {
-      border-color: #39865b;
-      background: #142a1d;
-      color: #a5e8bd;
-    }
-
-    /* Cartes des livraisons */
-
-    .card {
-      margin-bottom: 1rem;
-      padding: 1rem;
-      border: 1px solid var(--border);
-      border-radius: .5rem;
-      background: var(--surface);
-    }
-
-    /* Champs et boutons */
-
-    label {
-      display: block;
-      margin: .75rem 0 .25rem;
-      font-weight: 700;
-    }
-
-    input:not([type="hidden"]),
-    select,
-    button {
-      min-height: 44px;
-      padding: .65rem .85rem;
-      border: 1px solid var(--border);
-      border-radius: .4rem;
-      font: inherit;
-    }
-
-    input:not([type="hidden"]),
-    select {
-      width: 100%;
-      background: var(--background);
-      color: inherit;
-    }
-
-    button {
-      background: var(--yellow);
-      color: var(--background);
-      border-color: var(--yellow);
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .card button {
-      width: 100%;
-      margin-top: 1rem;
-    }
-
-    .secondary {
-      background: transparent;
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    /* Gestion des incidents */
-
-    .incident-form {
-      margin-top: 1.25rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .incident-button {
-      background: transparent;
-      color: var(--error);
-      border-color: #c65a5a;
-    }
-
-    .incident-button:hover {
-      background: #351717;
-    }
-
-    .incident-notice {
-      margin-top: 1rem;
-      padding: 1rem;
-      border: 1px solid #c65a5a;
-      border-radius: .5rem;
-      background: #351717;
-      color: #ffd8d8;
-    }
-
-    .incident-notice p {
-      margin: .35rem 0;
-    }
-
-    :focus-visible {
-      outline: 2px solid white;
-      outline-offset: 3px;
-    }
-  </style>
-</head>
-
-<body>
-
-  <!-- En-tête de l'espace livreur -->
-
-  <header>
-    <div class="wrap topbar">
-      <span class="brand">SHARP SHARP</span>
-
-      {% if user.is_authenticated and not page_connexion %}
-        <form method="post" action="{% url 'deconnexion_livreur' %}">
-          {% csrf_token %}
-          <button class="secondary" type="submit">
-            Se déconnecter
-          </button>
-        </form>
-      {% endif %}
-    </div>
-  </header>
-
-  <main class="wrap">
+{% block contenu %}
 
     {% if page_connexion %}
 
@@ -251,7 +20,7 @@
         {{ form.non_field_errors }}
 
         <label for="{{ form.username.id_for_label }}">
-          Identifiant
+          {{ form.username.label }}
         </label>
 
         {{ form.username }}
@@ -270,6 +39,8 @@
 
         <button type="submit">Se connecter</button>
       </form>
+      <p>Pas encore de compte ? <a href="{% url 'inscription_livreur' %}">Créer un compte livreur</a></p>
+      <p><a href="{% url 'clients:connexion' %}">Connexion client</a></p>
 
     {% else %}
 
@@ -315,31 +86,38 @@
 
       <!-- Liste des courses affectées au livreur -->
 
+      <div class="groupe-interactif">
       {% for course in courses %}
         {% with livraison=course.livraison %}
 
-          <article class="card">
+          <article class="card element-interactif">
 
             <h2>
-              {{ livraison.depart }} → {{ livraison.arrivee }}
+              {{ livraison.adresse_depart }} → {{ livraison.adresse_arrivee }}
             </h2>
 
             <p class="status">
-              {{ livraison.get_statut_display }}
+              {{ livraison.libelle_statut }}
             </p>
 
             <p>{{ livraison.get_service_display }}</p>
 
             {% if course.action and livraison.statut != "retour" %}
               <p>
-                Téléphone du destinataire
+                Téléphone de contact
                 <strong>{{ livraison.telephone }}</strong>
               </p>
             {% endif %}
 
             <p class="muted reference">
-              Référence {{ livraison.reference }}
+              Référence {{ livraison.numero_reference }}
             </p>
+            {% include "carte_trajet.html" with livraison=livraison only %}
+            {% if livraison.nom_contact %}<p>Contact {{ livraison.nom_contact }}</p>{% endif %}
+            {% if livraison.categorie_colis %}<p>Contenu {{ livraison.get_categorie_colis_display }}</p>{% endif %}
+            {% if livraison.prevue_pour %}<p>Prise en charge planifiée le {{ livraison.prevue_pour|date:"j F Y à H\hi" }}</p>{% else %}<p>Prise en charge maintenant</p>{% endif %}
+            {% if course.planifiee %}<p class="muted">L’action de prise en charge sera disponible à l’heure prévue.</p>{% endif %}
+            {% if livraison.instructions %}<p>{{ livraison.instructions|linebreaksbr }}</p>{% endif %}
 
             <!-- Blocage après cinq codes incorrects -->
 
@@ -472,9 +250,8 @@
         </p>
 
       {% endfor %}
+      </div>
 
     {% endif %}
 
-  </main>
-</body>
-</html>
+{% endblock %}

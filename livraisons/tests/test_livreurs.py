@@ -158,8 +158,8 @@ class LivreurTests(TestCase):
 
         response = self.client.get(self.url)
 
-        self.assertContains(response, str(premiere.reference))
-        self.assertContains(response, str(seconde.reference))
+        self.assertContains(response, premiere.numero_reference)
+        self.assertContains(response, seconde.numero_reference)
 
     def test_affichage_trajet(self):
         self.creer_course()
@@ -177,7 +177,7 @@ class LivreurTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertContains(response, "Livrée")
-        self.assertContains(response, str(livraison.reference))
+        self.assertContains(response, livraison.numero_reference)
 
     def test_courses_triees_par_date_decroissante(self):
         ancienne = self.creer_course()
