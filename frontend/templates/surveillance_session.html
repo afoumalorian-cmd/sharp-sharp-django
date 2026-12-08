@@ -1,0 +1,7 @@
+{% load static %}
+{% if user.is_authenticated %}
+  {% url connexion as url_connexion %}
+  <script defer src="{% static 'js/session.js' %}" id="surveillance-session"
+          data-etat="{% url 'etat_session' %}" data-connexion="{{ url_connexion }}"
+          data-jeton="{{ csrf_token }}"></script>
+{% endif %}

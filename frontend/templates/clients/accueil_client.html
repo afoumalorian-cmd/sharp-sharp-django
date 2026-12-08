@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Accueil client{% endblock %}
+{% block accueil_active %}aria-current="page"{% endblock %}
+{% block action_navigation %}{% endblock %}
+{% block ressources %}
+  <link rel="stylesheet" href="{% static 'css/accueil-client.css' %}?v=2">
+  <script defer src="{% static 'js/accueil-client.js' %}?v=2"></script>
+{% endblock %}
+
+{% block contenu %}
+  <div class="accueil-client">
+    <section class="banniere-services" aria-labelledby="titre-accueil">
+      <div class="texte-banniere-services">
+        <p class="surtitre"><span aria-hidden="true"></span> Brazzaville, République du Congo</p>
+        <h1 id="titre-accueil">On s’occupe<br>du trajet.</h1>
+        <p>Un colis à envoyer, des achats à faire ou une course à moto ? Choisissez votre service pour démarrer.</p>
+        <a class="bouton bouton-principal" href="#services">Voir les services</a>
+      </div>
+      {% include "clients/diaporama_accueil.html" %}
+    </section>
+
+    <section id="services" aria-labelledby="titre-services">
+      <h2 id="titre-services">Nos services</h2>
+      <div class="grille-services groupe-interactif">
+        {% for service, description in services %}
+          <a class="tuile-service element-interactif" href="{% url 'nouvelle_livraison' %}?service={{ service.value }}">
+            <div class="visuel-service">
+              <img class="image-service" src="{% static 'images/services/'|add:service.value|add:'.jpg' %}"
+                   alt="" width="720" height="480" loading="lazy" decoding="async">
+            </div>
+            <div class="contenu-service">
+              <h3>{{ service.label }}</h3>
+              <p>{{ description }}</p>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section-restaurants" aria-labelledby="titre-restaurants" data-galerie>
+      <div class="entete-section">
+        <div>
+          <h2 id="titre-restaurants">Restaurants</h2>
+          <p class="discret">Quelques inspirations gourmandes. La commande de repas viendra dans une prochaine version.</p>
+        </div>
+        {% include "clients/commandes_galerie.html" with piste="galerie-restaurants" only %}
+      </div>
+      <ul class="galerie-restaurants" id="galerie-restaurants" data-piste tabindex="0" aria-label="Galerie d’illustrations de restaurants">
+        <li>
+          <div class="photo-galerie">
+            <img src="{% static 'images/galeries/shawarma.jpg' %}" alt="Shawarma au poulet coupé en deux, servi dans une assiette"
+                 width="800" height="600" loading="lazy" decoding="async">
+          </div>
+        </li>
+        <li><div class="photo-galerie photo-locale"><img src="{% static 'images/restaurants-apercu.jpg' %}" alt="Poisson et saka saka servis dans un restaurant" loading="lazy"></div></li>
+        <li><div class="photo-galerie photo-pizza"><img src="{% static 'images/restaurants-apercu.jpg' %}" alt="Pizza artisanale au basilic" loading="lazy"></div></li>
+      </ul>
+    </section>
+
+    <section class="section-restaurants" aria-labelledby="titre-commerces" data-galerie>
+      <div class="entete-section">
+        <h2 id="titre-commerces">Pharmacies, boutiques et autres</h2>
+        {% include "clients/commandes_galerie.html" with piste="galerie-commerces" only %}
+      </div>
+      <ul class="galerie-restaurants" id="galerie-commerces" data-piste tabindex="0" role="list" aria-labelledby="titre-commerces">
+        <li class="photo-galerie">
+          <img src="{% static 'images/galeries/pharmacie.jpg' %}" alt="Intérieur d’une pharmacie avec un comptoir et des rayons"
+               width="800" height="600" loading="lazy" decoding="async">
+        </li>
+        <li class="photo-galerie">
+          <img src="{% static 'images/galeries/cosmetiques.jpg' %}" alt="Produits de soin et de maquillage sur une étagère"
+               width="800" height="600" loading="lazy" decoding="async">
+        </li>
+        <li class="photo-galerie">
+          <img src="{% static 'images/galeries/vetements.jpg' %}" alt="Mannequin portant une tenue en tissu wax à l’intérieur d’une boutique"
+               width="800" height="600" loading="lazy" decoding="async">
+        </li>
+      </ul>
+    </section>
+  </div>
+{% endblock %}

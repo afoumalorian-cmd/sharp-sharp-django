@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Inscription avec Google{% endblock %}
+
+{% block contenu %}
+  <div class="contenu-etroit authentification">
+    <h1>Finaliser mon inscription</h1>
+    <p>Compte Google vérifié : <strong>{{ email_google }}</strong></p>
+    <form class="carte formulaire" method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="bouton bouton-principal" type="submit">Créer mon compte</button>
+    </form>
+  </div>
+{% endblock %}

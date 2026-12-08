@@ -1,0 +1,41 @@
+<footer class="pied-site" id="contact" aria-labelledby="titre-contact">
+  <div class="conteneur contenu-contact">
+    <div class="entete-contact">
+      <div>
+        <h2 id="titre-contact">Contact</h2>
+        <p>Sharp Sharp · Brazzaville</p>
+      </div>
+      <a class="recrutement-contact element-interactif" href="{{ contact_site.recrutement }}" target="_blank" rel="noopener noreferrer">
+        <span>Devenir livreur ? <strong>Contactez-nous</strong></span>
+      </a>
+    </div>
+
+    <ul class="canaux-contact groupe-interactif" aria-label="Moyens de contact">
+      <li class="element-interactif">
+        <a class="canal-contact" href="{{ contact_site.appel }}">
+          <span class="icone-contact">{% include "icone.html" with nom="telephone" only %}</span>
+          <span><span class="libelle-contact">Téléphone</span><strong>{{ contact_site.telephone }}</strong></span>
+        </a>
+      </li>
+      <li class="element-interactif{% if not contact_site.email %} element-attente{% endif %}">
+        {% if contact_site.email %}
+          <a class="canal-contact" href="mailto:{{ contact_site.email }}">
+            <span class="icone-contact">{% include "icone.html" with nom="email" only %}</span>
+            <span><span class="libelle-contact">E-mail</span><strong>{{ contact_site.email }}</strong></span>
+          </a>
+        {% else %}
+          <div class="canal-contact">
+            <span class="icone-contact">{% include "icone.html" with nom="email" only %}</span>
+            <span><span class="libelle-contact">E-mail</span><span class="contact-attente">En attente</span></span>
+          </div>
+        {% endif %}
+      </li>
+      <li class="element-interactif">
+        <a class="canal-contact" href="{{ contact_site.whatsapp }}" target="_blank" rel="noopener noreferrer">
+          <span class="icone-contact icone-contact-whatsapp">{% include "icone.html" with nom="whatsapp" only %}</span>
+          <span><span class="libelle-contact">WhatsApp</span><strong>Écrire sur WhatsApp</strong></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>

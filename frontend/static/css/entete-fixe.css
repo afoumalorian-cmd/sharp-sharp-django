@@ -1,0 +1,11 @@
+/* L’en-tête recouvre le contenu pendant le défilement. */
+.entete-fixe {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  background-color: #fff;
+}
+
+.theme-livreur .entete-fixe { background-color: var(--background, #0b0b0b); }
+
+html { scroll-padding-block-start: var(--hauteur-entete, 5rem); }

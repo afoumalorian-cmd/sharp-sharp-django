@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Modifier le profil{% endblock %}
+{% block compte_active %}aria-current="page"{% endblock %}
+{% block ressources %}<link rel="stylesheet" href="{% static 'css/profil-client.css' %}">{% endblock %}
+
+{% block contenu %}
+  <div class="contenu-etroit edition-profil">
+    <a class="lien-retour" href="{% url 'clients:mon_compte' %}">Retour au profil</a>
+    <h1>Modifier le profil</h1>
+
+    <section class="carte telephone-profil" aria-labelledby="titre-telephone">
+      <h2 id="titre-telephone">Téléphone du compte</h2>
+      <p><strong>{{ user.profil_client.telephone|default:"Non renseigné" }}</strong></p>
+      <p class="discret">
+        {% if contact_site.email %}
+          <a href="mailto:{{ contact_site.email }}">Contactez l’équipe Sharp Sharp</a> pour changer ce numéro.
+        {% else %}
+          <a href="#contact">Contactez l’équipe Sharp Sharp</a> pour changer ce numéro.
+        {% endif %}
+      </p>
+    </section>
+
+    <form class="carte formulaire element-interactif" method="post" action="{% url 'clients:modifier_profil' %}">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <div class="actions">
+        <button class="bouton bouton-principal" type="submit">Enregistrer le profil</button>
+        <a class="bouton" href="{% url 'clients:mon_compte' %}">Annuler</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

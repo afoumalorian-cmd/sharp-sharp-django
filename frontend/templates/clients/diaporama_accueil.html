@@ -1,0 +1,27 @@
+{% load static %}
+<section class="diaporama-accueil" data-diaporama aria-label="Sharp Sharp en images" aria-roledescription="carrousel">
+  <div class="diaporama-images">
+    <figure data-diapositive aria-label="Livreur à moto">
+      <img src="{% static 'images/livreur-sharp-sharp.jpg' %}" width="1448" height="1086" fetchpriority="high"
+           alt="Livreur à moto avec une caisse jaune Sharp Sharp à Brazzaville">
+    </figure>
+    <figure data-diapositive aria-label="Achats en magasin" aria-hidden="true" inert>
+      <img src="{% static 'images/services/achats.jpg' %}" width="720" height="480" loading="lazy"
+           alt="Livreur tenant des achats devant un magasin de Brazzaville">
+    </figure>
+    <figure data-diapositive aria-label="Sharp Sharp sur téléphone" aria-hidden="true" inert>
+      <img src="{% static 'images/accueil-telephone.jpg' %}" width="1140" height="760" loading="lazy"
+           alt="Une main tient un téléphone affichant Sharp Sharp, avec un taxi vert à l’arrière-plan">
+    </figure>
+    <figure data-diapositive aria-label="Burger et frites" aria-hidden="true" inert>
+      <img src="{% static 'images/accueil-repas.jpg' %}" width="1140" height="760" loading="lazy"
+           alt="Burger et frites servis sur un plateau au restaurant">
+    </figure>
+  </div>
+  <div class="diaporama-points" aria-hidden="true">
+    <span data-indicateur-image data-image-active></span>
+    <span data-indicateur-image></span>
+    <span data-indicateur-image></span>
+    <span data-indicateur-image></span>
+  </div>
+</section>

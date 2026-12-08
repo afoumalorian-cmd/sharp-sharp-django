@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Modifier le mot de passe{% endblock %}
+
+{% block contenu %}
+  <div class="contenu-etroit">
+    <a class="lien-retour" href="{% url 'clients:mon_compte' %}">Retour au profil</a>
+    <h1>Modifier le mot de passe</h1>
+    <form class="carte formulaire" method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="bouton bouton-principal" type="submit">Enregistrer le mot de passe</button>
+    </form>
+  </div>
+{% endblock %}

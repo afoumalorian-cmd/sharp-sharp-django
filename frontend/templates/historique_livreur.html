@@ -1,0 +1,54 @@
+{% extends "livreur_base.html" %}
+
+{% block titre %}Historique des courses{% endblock %}
+{% block historique_actif %}aria-current="page"{% endblock %}
+
+{% block contenu %}
+  <h1>Historique des courses</h1>
+  <form class="card filtres-courses" method="get" aria-label="Filtrer les courses">
+    <div>{{ filtres.service.as_field_group }}</div>
+    <div>{{ filtres.prise_en_charge.as_field_group }}</div>
+    <button type="submit">Filtrer</button>
+    {% if filtres.service.value or filtres.prise_en_charge.value %}
+      <a href="{% url 'historique_livreur' %}">Réinitialiser</a>
+    {% endif %}
+  </form>
+  <p class="muted">{{ page.paginator.count }} course{{ page.paginator.count|pluralize }}</p>
+
+  <div class="groupe-interactif">
+  {% for course, prix in lignes %}
+    <article class="card fiche-historique element-interactif">
+      <div class="entete-course">
+        <p class="muted">{{ course.get_service_display }} · {{ course.numero_reference }}</p>
+        <p class="status">{{ course.libelle_statut }}</p>
+      </div>
+      <h2>{{ course.adresse_depart }} → {{ course.adresse_arrivee }}</h2>
+      <dl>
+        <div>
+          <dt>Demandée le</dt>
+          <dd><time datetime="{{ course.creee_le|date:'c' }}">{{ course.creee_le|date:"j F Y à H\hi" }}</time></dd>
+        </div>
+        <div>
+          <dt>Prise en charge</dt>
+          <dd>{% if course.prevue_pour %}Planifiée · <time datetime="{{ course.prevue_pour|date:'c' }}">{{ course.prevue_pour|date:"j F Y à H\hi" }}</time>{% else %}Maintenant{% endif %}</dd>
+        </div>
+        {% include "horaires_livraison.html" with livraison=course only %}
+        <div>
+          <dt>Tarif de la course</dt>
+          <dd>{% if prix %}{{ prix }} FCFA{% else %}À confirmer{% endif %}</dd>
+        </div>
+      </dl>
+    </article>
+  {% empty %}
+    <p class="card">{% if filtres.service.value or filtres.prise_en_charge.value %}Aucune course ne correspond à ces filtres.{% else %}Aucune course dans votre historique pour le moment.{% endif %}</p>
+  {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="navigation-livreur pagination-livreur" aria-label="Pagination de l’historique">
+      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Précédente</a>{% endif %}
+      <span>Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Suivante</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

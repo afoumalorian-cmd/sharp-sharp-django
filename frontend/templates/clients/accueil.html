@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Connexion client{% endblock %}
+
+{% block contenu %}
+  <div class="grille-accueil">
+    <section class="visuel-accueil" aria-labelledby="titre-accueil">
+      <div class="texte-accueil">
+        <p class="surtitre"><span aria-hidden="true"></span> Brazzaville, République du Congo</p>
+        <h1 id="titre-accueil">La ville, à votre portée.</h1>
+        <p>Colis et documents, achats express et courses à moto.</p>
+      </div>
+      <img src="{% static 'images/livreur-sharp-sharp.jpg' %}" width="1448" height="1086" fetchpriority="high"
+           alt="Livreur à moto en tenue jaune et noire, avec une caisse de livraison Sharp Sharp à Brazzaville">
+    </section>
+
+    <section class="carte carte-connexion" aria-labelledby="titre-connexion">
+      <h2 id="titre-connexion">Connexion client</h2>
+      <p class="discret">Connectez-vous pour commander ou suivre une livraison.</p>
+      {% include "message_session_expiree.html" %}
+      <form class="formulaire" method="post">
+        {% csrf_token %}
+        {{ form.as_div }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="bouton bouton-principal" type="submit">Se connecter</button>
+      </form>
+
+      <div class="autre-connexion">
+        <form method="post" action="{% url 'clients:google_commencer' %}">
+          {% csrf_token %}
+          <button type="submit" class="bouton" {% if not google_configure %}disabled aria-describedby="google-indisponible"{% endif %}>Continuer avec Google</button>
+        </form>
+        {% if not google_configure %}<p id="google-indisponible" class="discret">Connexion Google indisponible pour le moment.</p>{% endif %}
+      </div>
+      <p class="lien-inscription">Pas encore de compte ? <a href="{% url 'clients:inscription' %}">Créer un compte</a></p>
+    </section>
+  </div>
+{% endblock %}

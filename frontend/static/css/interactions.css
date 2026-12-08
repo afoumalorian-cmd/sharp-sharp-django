@@ -1,0 +1,79 @@
+/* États communs de survol, de focus et de pression sans déplacement de la mise en page. */
+:root {
+  --relief-ombre: 0 .65rem 1.55rem #31280621;
+  --relief-bordure: #a78936;
+  --relief-duree: 170ms;
+}
+
+.theme-livreur { --relief-ombre: 0 .7rem 1.65rem #0009; --relief-bordure: #a58b41; }
+
+.element-interactif {
+  position: relative;
+  z-index: 0;
+  transition: scale var(--relief-duree) ease-out,
+              box-shadow var(--relief-duree) ease-out,
+              background-color var(--relief-duree) ease-out,
+              border-color var(--relief-duree) ease-out;
+}
+
+.element-interactif:focus-within {
+  z-index: 1;
+  scale: 1.012;
+  border-color: var(--relief-bordure);
+  box-shadow: var(--relief-ombre);
+}
+
+.groupe-interactif:has(> .element-interactif:focus-within) > .element-interactif:not(:focus-within) {
+  scale: .987;
+}
+
+.groupe-interactif:has(> .element-interactif:is(:active, .est-presse)) > .element-interactif:not(:active, .est-presse) {
+  z-index: 0;
+  scale: .987;
+}
+
+:where(a.bouton, button, .image-service) {
+  transition: scale var(--relief-duree) ease-out, box-shadow var(--relief-duree) ease-out,
+              background-color var(--relief-duree) ease-out, border-color var(--relief-duree) ease-out;
+}
+
+:where(a.bouton, button):not(:disabled):focus-visible {
+  box-shadow: var(--relief-ombre);
+}
+
+.tuile-service:focus-visible .image-service { scale: 1.035; }
+.groupe-interactif > .element-interactif:has(input:checked) { border-color: var(--relief-bordure); }
+.bloc-adresse { border: 1px solid transparent; }
+.liste-profil > .element-interactif { border-radius: .55rem; background: var(--surface); }
+.liste-profil .ligne-profil { padding-inline: .5rem; border-radius: inherit; }
+.liste-commandes .commande { color: inherit; text-decoration: none; }
+@media (hover: hover) {
+  .element-interactif:not(.element-attente):hover {
+    z-index: 2;
+    scale: 1.016;
+    border-color: var(--relief-bordure);
+    box-shadow: var(--relief-ombre);
+  }
+
+  .groupe-interactif:has(> .element-interactif:not(.element-attente):hover) > .element-interactif:not(:hover) {
+    z-index: 0;
+    scale: .987;
+    box-shadow: none;
+  }
+
+  :where(a.bouton, button):not(:disabled):hover { scale: 1.025; }
+  .tuile-service:hover .image-service { scale: 1.035; }
+}
+
+.element-interactif:not(.element-attente):is(:active, .est-presse) {
+  z-index: 3;
+  scale: 1.008;
+  border-color: var(--relief-bordure);
+  box-shadow: var(--relief-ombre);
+}
+:where(a.bouton, button):not(:disabled):active { scale: .98; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --relief-duree: 0s; }
+  :is(.element-interactif, a.bouton, button, .image-service) { scale: none !important; }
+}

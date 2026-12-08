@@ -1,0 +1,13 @@
+<div class="bloc-adresse element-interactif" data-position>
+  <h2>{{ titre }}</h2>
+  <div>{{ voie.as_field_group }}</div>
+  <div>{{ quartier.as_field_group }}</div>
+  <div>{{ repere.as_field_group }}</div>
+  {{ latitude }}{{ longitude }}
+  {{ latitude.errors }}{{ longitude.errors }}
+  <div class="actions-position" data-actions-position hidden>
+    <button class="bouton" type="button" data-localiser aria-label="Utiliser ma position pour {{ titre|lower }}">Utiliser ma position</button>
+    <button class="bouton" type="button" data-retirer-position hidden>Retirer la position</button>
+  </div>
+  <p class="discret" data-etat-position role="status"></p>
+</div>

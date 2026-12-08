@@ -1,0 +1,25 @@
+<section class="receipt carte" aria-labelledby="statut-actuel">
+  <p class="status-label discret">Statut actuel</p>
+  <h2 class="status statut" id="statut-actuel">{{ livraison.libelle_statut }}</h2>
+
+  <dl class="fiche">
+    <div><dt>Service</dt><dd>{{ livraison.get_service_display }}</dd></div>
+    <div><dt>Trajet</dt><dd>{{ livraison.adresse_depart }} → {{ livraison.adresse_arrivee }}</dd></div>
+    {% if livraison.nom_contact %}<div><dt>Contact</dt><dd>{{ livraison.nom_contact }}</dd></div>{% endif %}
+    {% if livraison.categorie_colis %}<div><dt>Contenu</dt><dd>{{ livraison.get_categorie_colis_display }}</dd></div>{% endif %}
+    {% if livraison.prevue_pour %}<div><dt>Prise en charge souhaitée</dt><dd><time datetime="{{ livraison.prevue_pour|date:'c' }}">{{ livraison.prevue_pour|date:"j F Y à H\hi" }}</time></dd></div>{% endif %}
+    {% include "horaires_livraison.html" with livraison=livraison only %}
+    <div><dt>Tarif</dt><dd><strong>{% if livraison.prix_fcfa %}{{ prix_fcfa }} FCFA{% else %}À confirmer{% endif %}</strong></dd></div>
+    {% if livraison.instructions %}<div><dt>Précisions</dt><dd>{{ livraison.instructions|linebreaksbr }}</dd></div>{% endif %}
+    <div><dt>Date de commande</dt><dd><time datetime="{{ livraison.creee_le|date:'c' }}">{{ livraison.creee_le|date:"j F Y" }}</time></dd></div>
+    <div><dt>Référence de commande</dt><dd>{{ livraison.numero_reference }}</dd></div>
+  </dl>
+  {% include "carte_trajet.html" with livraison=livraison only %}
+  {% if code_remise %}
+    <section class="bloc-code" aria-labelledby="titre-code">
+      <h3 id="titre-code">Code de remise</h3>
+      <p><strong class="code-remise">{{ code_remise }}</strong></p>
+      {% if livraison.service == "moto" %}<p>Communiquez ce code au pilote à la fin de votre course.</p>{% else %}<p>Transmettez ce code au destinataire. Il le donnera au livreur à la réception de la commande.</p>{% endif %}
+    </section>
+  {% endif %}
+</section>

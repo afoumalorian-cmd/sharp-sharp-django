@@ -1,0 +1,62 @@
+.page-profil { max-width: 70rem; margin-inline: auto; }
+.banniere-profil {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.15rem 1.5rem;
+  padding: clamp(1.15rem, 3.5vw, 2rem);
+  border: 1px solid #e8ddb4;
+  border-radius: var(--rayon);
+  background: #fff7cc;
+}
+.avatar-profil {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--jaune);
+  color: var(--texte);
+  font-size: 1.5rem;
+  font-weight: 850;
+}
+.identite-profil { min-width: 0; flex: 1 1 15rem; overflow-wrap: anywhere; }
+.identite-profil h2 { margin: 0 0 .25rem; }
+.identite-profil p { margin: 0; color: var(--secondaire); }
+.sections-profil { display: grid; align-items: start; gap: 1rem; margin-top: 1.25rem; }
+.sections-profil > .carte { margin: 0; }
+.titre-commandes-profil { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; justify-content: space-between; }
+.titre-commandes-profil h2 { margin: 0; }
+.titre-commandes-profil > a { font-size: .9rem; }
+.vide-profil { margin: .85rem 0 0; }
+.liste-profil { padding: 0; margin: .65rem 0 0; list-style: none; }
+.liste-profil > li + li { border-top: 1px solid var(--bordure); }
+.ligne-profil {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem .8rem;
+  width: 100%;
+  min-height: 46px;
+  padding: .65rem 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ligne-profil.resume-commande { display: grid; align-items: start; }
+.ligne-profil .discret { display: block; }
+.ligne-profil:not(.discret):hover { text-decoration: underline; }
+button.ligne-profil { border: 0; background: transparent; cursor: pointer; }
+.deconnexion-profil { margin-top: 1rem; border-top: 1px solid var(--bordure); padding-top: 1rem; }
+.deconnexion-profil .bouton { color: var(--erreur); }
+.edition-profil { margin-inline: auto; }
+.telephone-profil { background: #faf9f5; }
+.telephone-profil p:last-child { margin-bottom: 0; }
+
+@media (min-width: 52rem) {
+  .sections-profil { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mon profil{% endblock %}
+{% block compte_active %}aria-current="page"{% endblock %}
+{% block ressources %}<link rel="stylesheet" href="{% static 'css/profil-client.css' %}">{% endblock %}
+
+{% block contenu %}
+  <div class="page-profil">
+    <h1>Mon profil</h1>
+    <section class="banniere-profil element-interactif" aria-label="Identité">
+      <span class="avatar-profil" aria-hidden="true">{{ initiales }}</span>
+      <div class="identite-profil">
+        <h2>{{ user.get_full_name|default:user.get_username }}</h2>
+        {% if user.email %}<p>{{ user.email }}</p>{% endif %}
+        {% if user.profil_client.telephone %}<p>{{ user.profil_client.telephone }}</p>{% else %}<p>Téléphone non renseigné</p>{% endif %}
+      </div>
+      <a class="bouton bouton-principal" href="{% url 'clients:modifier_profil' %}">Modifier le profil</a>
+    </section>
+
+    <div class="sections-profil">
+      <section class="carte" aria-labelledby="titre-commandes-recentes">
+        <div class="titre-commandes-profil">
+          <h2 id="titre-commandes-recentes">Mes dernières commandes</h2>
+          <a href="{% url 'clients:mes_commandes' %}">{{ nombre_commandes }} commande{{ nombre_commandes|pluralize }} au total</a>
+        </div>
+        {% if commandes_recentes %}
+          <ul class="liste-profil groupe-interactif">
+            {% for commande in commandes_recentes %}
+              <li class="element-interactif">
+                <a class="ligne-profil resume-commande" href="{% url 'clients:detail_commande' commande.reference %}">
+                  <span>
+                    <strong>{{ commande.get_service_display }} · {{ commande.numero_reference }}</strong>
+                    <span class="discret">{{ commande.adresse_depart }} → {{ commande.adresse_arrivee }}</span>
+                  </span>
+                  <span class="statut">{{ commande.libelle_statut }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="discret vide-profil">Aucune commande pour le moment.</p>
+        {% endif %}
+      </section>
+
+      <section class="carte" aria-labelledby="titre-reglages">
+        <h2 id="titre-reglages">Réglages</h2>
+        <ul class="liste-profil groupe-interactif">
+          <li class="element-interactif"><a class="ligne-profil" href="{% url 'clients:mot_de_passe' %}">Modifier le mot de passe</a></li>
+          {% if user.profil_client.google_sub %}
+            <li class="ligne-profil discret">Compte Google associé</li>
+          {% elif google_configure %}
+            <li class="element-interactif">
+              <form method="post" action="{% url 'clients:google_commencer' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="lier">
+                <button type="submit" class="ligne-profil">Associer mon compte Google</button>
+              </form>
+            </li>
+          {% endif %}
+        </ul>
+        <form class="deconnexion-profil" method="post" action="{% url 'clients:deconnexion' %}">
+          {% csrf_token %}
+          <button type="submit" class="bouton">Se déconnecter</button>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock %}

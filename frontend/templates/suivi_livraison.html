@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Suivi de livraison{% endblock %}
+
+{% block contenu %}
+  <div class="contenu-etroit">
+    <h1>Suivi de livraison</h1>
+    {% include "livraison_detail.html" %}
+    <div class="actions">
+      <a class="bouton bouton-principal" href="{% url 'confirmation_livraison' %}">Actualiser le suivi</a>
+      {% if livraison.client_id and user.profil_client %}
+        <a class="bouton" href="{% url 'clients:mes_commandes' %}">Mes commandes</a>
+      {% else %}
+        <a class="bouton" href="{% url 'nouvelle_livraison' %}">Nouvelle livraison</a>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

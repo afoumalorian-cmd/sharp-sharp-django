@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Nouvelle commande{% endblock %}
+{% block ressources %}
+  <link rel="stylesheet" href="{% static 'css/commande.css' %}">
+  <script defer src="{% static 'js/commande.js' %}"></script>
+{% endblock %}
+{% block action_navigation %}{% endblock %}
+
+{% block contenu %}
+  <div class="page-commande">
+    <a class="lien-retour" href="{% url 'clients:accueil' %}">← Accueil</a>
+    <p class="surtitre"><span aria-hidden="true"></span> Brazzaville</p>
+    <h1>Nouvelle commande</h1>
+    <form class="formulaire grille-demande" data-commande method="post" action="{% url 'nouvelle_livraison' %}">
+      {% csrf_token %}
+      <div class="etapes-demande">
+        {{ form.non_field_errors }}
+        <fieldset class="carte bloc-demande"{% if form.service.errors %} aria-describedby="service-errors"{% endif %}>
+          <legend>Service</legend>
+          {% if form.service.errors %}<div id="service-errors">{{ form.service.errors }}</div>{% endif %}
+          <div class="options groupe-interactif">
+            {% for valeur, libelle, prix in services %}
+              <label class="option element-interactif">
+                <input type="radio" name="service" value="{{ valeur }}" required
+                       data-tarif="{% if prix %}{{ prix }} FCFA{% else %}Sur devis{% endif %}"
+                       {% if form.service.value == valeur %}checked{% endif %}>
+                <span><strong>{{ libelle }}</strong><span class="discret">{% if prix %}{{ prix }} FCFA{% else %}Sur devis{% endif %}</span></span>
+              </label>
+            {% endfor %}
+          </div>
+          <p class="discret" data-service-description aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="carte bloc-demande trajet">
+          <legend>Trajet</legend>
+          <p class="discret">Indiquez une adresse ou utilisez votre position actuelle pour chaque point.</p>
+          <div class="grille-adresses groupe-interactif">
+            {% include "adresse_commande.html" with titre="Départ" voie=form.depart quartier=form.quartier_depart repere=form.repere_depart latitude=form.latitude_depart longitude=form.longitude_depart only %}
+            {% include "adresse_commande.html" with titre="Arrivée" voie=form.arrivee quartier=form.quartier_arrivee repere=form.repere_arrivee latitude=form.latitude_arrivee longitude=form.longitude_arrivee only %}
+          </div>
+          <button type="button" class="bouton" data-inverser hidden>Inverser le trajet</button>
+          <p class="discret" data-message-trajet role="status"></p>
+          <datalist id="quartiers-brazzaville">
+            <option value="Bacongo">
+            <option value="Moungali">
+            <option value="Ouenzé">
+            <option value="Poto-Poto">
+          </datalist>
+        </fieldset>
+
+        <fieldset class="carte bloc-demande">
+          <legend>Précisions</legend>
+          <div data-categorie>{{ form.categorie_colis.as_field_group }}</div>
+          <div>{{ form.instructions.as_field_group }}</div>
+        </fieldset>
+
+        <fieldset class="carte bloc-demande">
+          <legend>Contact</legend>
+          <div>{{ form.nom_contact.as_field_group }}</div>
+          <div>{{ form.telephone.as_field_group }}</div>
+        </fieldset>
+
+        <fieldset class="carte bloc-demande">
+          <legend>Prise en charge</legend>
+          {{ form.moment.errors }}
+          <div class="choix-moment groupe-interactif">
+            {% for choix in form.moment %}
+              <label class="option element-interactif" for="{{ choix.id_for_label }}">{{ choix.tag }} {{ choix.choice_label }}</label>
+            {% endfor %}
+          </div>
+          <div data-planification>
+            {{ form.prevue_pour.as_field_group }}
+            <p class="discret">Heure de Brazzaville, à renseigner si vous choisissez « Planifier ».</p>
+          </div>
+        </fieldset>
+      </div>
+
+      <aside class="carte resume-demande" aria-labelledby="titre-resume">
+        <h2 id="titre-resume">Votre demande</h2>
+        <p data-tarif-affiche class="discret" aria-live="polite">Le tarif figure sous chaque service.</p>
+        <button class="bouton bouton-principal" type="submit">Envoyer la demande</button>
+      </aside>
+    </form>
+  </div>
+{% endblock %}

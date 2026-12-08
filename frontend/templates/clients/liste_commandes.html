@@ -1,0 +1,26 @@
+<div class="groupe-interactif liste-commandes">
+{% for commande in commandes %}
+  <a class="carte commande element-interactif" href="{% url 'clients:detail_commande' commande.reference %}">
+    <div class="entete-commande">
+      <p class="discret">{{ commande.get_service_display }} · <time datetime="{{ commande.creee_le|date:'c' }}">{{ commande.creee_le|date:"j F Y" }}</time></p>
+      <p class="statut">{{ commande.libelle_statut }}</p>
+    </div>
+    <div>
+      <h2>{{ commande.adresse_depart }} → {{ commande.adresse_arrivee }}</h2>
+      {% if commande.prevue_pour %}<p class="discret">Prévue le {{ commande.prevue_pour|date:"j F Y à H\hi" }}</p>{% endif %}
+      <dl class="fiche">
+        {% include "horaires_livraison.html" with livraison=commande only %}
+      </dl>
+    </div>
+    <div class="commande-actions">
+      <p class="discret reference">Référence {{ commande.numero_reference }}</p>
+      <span class="bouton">Suivre</span>
+    </div>
+  </a>
+{% empty %}
+  <div class="carte">
+    <p>Aucune commande pour le moment.</p>
+    <a class="bouton bouton-principal" href="{% url 'nouvelle_livraison' %}">Passer une commande</a>
+  </div>
+{% endfor %}
+</div>
