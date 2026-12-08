@@ -18,6 +18,7 @@
     <section class="carte carte-connexion" aria-labelledby="titre-connexion">
       <h2 id="titre-connexion">Connexion client</h2>
       <p class="discret">Connectez-vous pour commander ou suivre une livraison.</p>
+      {% include "message_session_expiree.html" %}
       <form class="formulaire" method="post">
         {% csrf_token %}
         {{ form.as_div }}

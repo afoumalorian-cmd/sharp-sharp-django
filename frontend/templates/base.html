@@ -7,12 +7,18 @@
   <title>{% block title %}Sharp Sharp{% endblock %} · Sharp Sharp</title>
   <link rel="stylesheet" href="{% static 'css/sharp-sharp.css' %}">
   {% block ressources %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/entete-fixe.css' %}">
   <link rel="stylesheet" href="{% static 'css/interactions.css' %}">
   <script defer src="{% static 'js/interactions.js' %}"></script>
+  {% if user.profil_client %}
+    {% include "surveillance_session.html" with connexion="clients:connexion" %}
+  {% else %}
+    {% include "surveillance_session.html" with connexion="connexion_livreur" %}
+  {% endif %}
 </head>
 <body>
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
-  <header class="entete-site">
+  <header class="entete-site entete-fixe">
     <div class="conteneur barre">
       <a class="marque" href="{% url 'accueil' %}">
         <span class="marque-signe" aria-hidden="true">ϟ</span> Sharp Sharp

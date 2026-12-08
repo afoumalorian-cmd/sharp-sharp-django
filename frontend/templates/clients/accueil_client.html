@@ -5,8 +5,8 @@
 {% block accueil_active %}aria-current="page"{% endblock %}
 {% block action_navigation %}{% endblock %}
 {% block ressources %}
-  <link rel="stylesheet" href="{% static 'css/accueil-client.css' %}">
-  <script defer src="{% static 'js/accueil-client.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'css/accueil-client.css' %}?v=2">
+  <script defer src="{% static 'js/accueil-client.js' %}?v=2"></script>
 {% endblock %}
 
 {% block contenu %}
@@ -45,10 +45,7 @@
           <h2 id="titre-restaurants">Restaurants</h2>
           <p class="discret">Quelques inspirations gourmandes. La commande de repas viendra dans une prochaine version.</p>
         </div>
-        <div class="actions-galerie" data-controles hidden>
-          <button type="button" class="bouton" data-galerie-precedent aria-controls="galerie-restaurants" aria-label="Image précédente">Précédente</button>
-          <button type="button" class="bouton" data-galerie-suivant aria-controls="galerie-restaurants" aria-label="Image suivante">Suivante</button>
-        </div>
+        {% include "clients/commandes_galerie.html" with piste="galerie-restaurants" only %}
       </div>
       <ul class="galerie-restaurants" id="galerie-restaurants" data-piste tabindex="0" aria-label="Galerie d’illustrations de restaurants">
         <li>
@@ -62,9 +59,12 @@
       </ul>
     </section>
 
-    <section aria-labelledby="titre-commerces">
-      <h2 id="titre-commerces">Pharmacies, boutiques et autres</h2>
-      <ul class="galerie-commerces" role="list">
+    <section class="section-restaurants" aria-labelledby="titre-commerces" data-galerie>
+      <div class="entete-section">
+        <h2 id="titre-commerces">Pharmacies, boutiques et autres</h2>
+        {% include "clients/commandes_galerie.html" with piste="galerie-commerces" only %}
+      </div>
+      <ul class="galerie-restaurants" id="galerie-commerces" data-piste tabindex="0" role="list" aria-labelledby="titre-commerces">
         <li class="photo-galerie">
           <img src="{% static 'images/galeries/pharmacie.jpg' %}" alt="Intérieur d’une pharmacie avec un comptoir et des rayons"
                width="800" height="600" loading="lazy" decoding="async">

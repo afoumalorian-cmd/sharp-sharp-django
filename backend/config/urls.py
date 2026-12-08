@@ -3,6 +3,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import include, path, reverse_lazy
 
 from backend.clients import views as vues_client
+from backend.config.session import etat_session
 from backend.livraisons import views, views_livreur
 from backend.livraisons.forms import ConnexionLivreurForm
 
@@ -14,6 +15,7 @@ urlpatterns = [
     path("commande/nouvelle/", views.nouvelle_livraison, name="nouvelle_livraison"),
     path("confirmation/", views.confirmation_livraison, name="confirmation_livraison"),
     path("client/", include("backend.clients.urls")),
+    path("session/etat/", etat_session, name="etat_session"),
     path("livreur/inscription/", views_livreur.inscription, name="inscription_livreur"),
     path(
         "livreur/connexion/",

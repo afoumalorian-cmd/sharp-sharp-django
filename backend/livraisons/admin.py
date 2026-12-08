@@ -78,6 +78,8 @@ class LivraisonAdmin(admin.ModelAdmin):
         "creee_le",
         "motif_incident",
         "incident_signale_le",
+        "prise_en_charge_le",
+        "remise_le",
     )
 
     def get_readonly_fields(self, request, obj=None):

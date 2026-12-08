@@ -32,6 +32,7 @@
           <dt>Prise en charge</dt>
           <dd>{% if course.prevue_pour %}Planifiée · <time datetime="{{ course.prevue_pour|date:'c' }}">{{ course.prevue_pour|date:"j F Y à H\hi" }}</time>{% else %}Maintenant{% endif %}</dd>
         </div>
+        {% include "horaires_livraison.html" with livraison=course only %}
         <div>
           <dt>Tarif de la course</dt>
           <dd>{% if prix %}{{ prix }} FCFA{% else %}À confirmer{% endif %}</dd>

@@ -12,6 +12,8 @@ class LivraisonFormTests(TestCase):
             "service": Livraison.Service.COLIS,
             "depart": "Bacongo",
             "arrivee": "Poto-Poto",
+            "quartier_depart": "Bacongo",
+            "quartier_arrivee": "Poto-Poto",
             "telephone": "+242060000000",
         }
 

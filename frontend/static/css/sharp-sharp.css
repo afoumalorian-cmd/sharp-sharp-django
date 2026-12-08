@@ -29,8 +29,8 @@ a { color: var(--ocre); text-underline-offset: .22em; }
 :focus-visible { outline: 2px solid var(--jaune); outline-offset: 4px; }
 
 .lien-evitement {
-  position: absolute;
-  z-index: 1;
+  position: fixed;
+  z-index: 21;
   inset: .5rem auto auto .5rem;
   padding: .65rem 1rem;
   background: var(--jaune);
@@ -234,7 +234,7 @@ p { margin: 0 0 .75rem; }
   background: var(--surface);
 }
 
-.entete-page, .entete-section, .commande {
+.entete-page, .entete-section {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -245,9 +245,26 @@ p { margin: 0 0 .75rem; }
 .entete-page { margin-bottom: 2rem; }
 .entete-page h1, .entete-section h2, .commande p { margin: 0; }
 .entete-section { margin-bottom: 1rem; }
-.commande > div:first-child { flex: 1 1 18rem; min-width: 0; }
-.commande h2, .commande h3 { margin: .35rem 0; }
-.commande-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; }
+.commande { display: grid; gap: .6rem; }
+.commande h2 { margin: 0; }
+.entete-commande, .resume-commande {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  align-items: start;
+  gap: .5rem 1rem;
+}
+.entete-commande .statut, .resume-commande .statut {
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.commande-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+.commande-actions .bouton { margin-inline-start: auto; }
 .pagination { justify-content: center; margin-top: 1.5rem; }
 
 .fiche { display: grid; gap: .85rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin: 1.2rem 0 0; }

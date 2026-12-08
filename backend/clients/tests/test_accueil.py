@@ -35,6 +35,10 @@ class AccueilClientTests(TestCase):
         self.assertContains(reponse, "Restaurants")
         self.assertContains(reponse, "restaurants-apercu.jpg", count=2)
         self.assertContains(reponse, "Pharmacies, boutiques et autres")
+        self.assertContains(reponse, 'class="galerie-restaurants"', count=2)
+        for piste in ("galerie-restaurants", "galerie-commerces"):
+            self.assertContains(reponse, f'id="{piste}" data-piste tabindex="0"')
+            self.assertContains(reponse, f'aria-controls="{piste}"', count=2)
         for nom in ("shawarma.jpg", "pharmacie.jpg", "cosmetiques.jpg", "vetements.jpg"):
             chemin = f"images/galeries/{nom}"
             self.assertIsNotNone(finders.find(chemin))

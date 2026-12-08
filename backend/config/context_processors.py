@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 
 
-TELEPHONE_CONTACT = "+242 06 597 3168"
+TELEPHONE_CONTACT = "+242 06 597 31 68"
 
 
 def coordonnees_site(request):

@@ -1,4 +1,15 @@
 // Rend la pression visible au tactile dès le contact, sans intercepter le clic ni le défilement.
+const enteteFixe = document.querySelector(".entete-fixe");
+if (enteteFixe) {
+  // Garder les ancres et les éléments ciblés visibles sous l’en-tête, même sur mobile.
+  const ajusterDefilement = () => {
+    const hauteur = Math.ceil(enteteFixe.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--hauteur-entete", (hauteur + 8) + "px");
+  };
+  ajusterDefilement();
+  new ResizeObserver(ajusterDefilement).observe(enteteFixe);
+}
+
 let carteTactile = null;
 
 document.addEventListener("pointerdown", (evenement) => {

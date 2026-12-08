@@ -22,6 +22,8 @@ class CommandesTests(TestCase):
             "service": Livraison.Service.COLIS,
             "depart": "Moungali",
             "arrivee": "Ouenze",
+            "quartier_depart": "Moungali",
+            "quartier_arrivee": "Ouenzé",
             "telephone": "+242060000000",
         }
 

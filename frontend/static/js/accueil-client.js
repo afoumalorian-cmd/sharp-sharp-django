@@ -18,9 +18,7 @@ if (diaporama) {
 }
 
 // Les boutons complètent le défilement natif au clavier et au toucher.
-const galerie = document.querySelector("[data-galerie]");
-
-if (galerie) {
+for (const galerie of document.querySelectorAll("[data-galerie]")) {
   const piste = galerie.querySelector("[data-piste]");
   const controles = galerie.querySelector("[data-controles]");
   const precedent = galerie.querySelector("[data-galerie-precedent]");

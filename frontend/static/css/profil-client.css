@@ -47,6 +47,7 @@
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+.ligne-profil.resume-commande { display: grid; align-items: start; }
 .ligne-profil .discret { display: block; }
 .ligne-profil:not(.discret):hover { text-decoration: underline; }
 button.ligne-profil { border: 0; background: transparent; cursor: pointer; }

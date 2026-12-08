@@ -106,14 +106,6 @@
   scroll-snap-type: x mandatory;
 }
 .galerie-restaurants > li { min-width: 0; scroll-snap-align: start; }
-.galerie-commerces {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: .9rem;
-  padding: 0;
-  margin: 1rem 0 0;
-  list-style: none;
-}
 .photo-galerie {
   display: block;
   aspect-ratio: 4 / 3;

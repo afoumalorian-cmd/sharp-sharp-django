@@ -49,9 +49,12 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'backend.config.session.SessionInactiveMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+DUREE_INACTIVITE_SESSION = 30 * 60
 
 ROOT_URLCONF = 'backend.config.urls'
 CSRF_FAILURE_VIEW = 'backend.config.erreurs.csrf'

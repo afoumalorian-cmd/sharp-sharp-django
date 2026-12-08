@@ -56,7 +56,10 @@ class LivraisonForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["service"].choices = [(service.value, service.label) for service in SERVICES_COMMANDABLES]
         self.fields["telephone"].label = "Téléphone de contact"
-        # Une adresse textuelle ou une paire de coordonnées suffit pour chaque point.
+        # Le quartier est obligatoire, y compris si le point est indiqué par GPS.
+        self.fields["quartier_depart"].required = True
+        self.fields["quartier_arrivee"].required = True
+        # Pour préciser le point, accepter une adresse textuelle ou deux coordonnées.
         self.fields["depart"].required = False
         self.fields["arrivee"].required = False
         self.fields["prevue_pour"].widget.attrs["min"] = timezone.localtime().strftime("%Y-%m-%dT%H:%M")
@@ -99,7 +102,7 @@ class LivraisonForm(forms.ModelForm):
         )
         labels = {
             "depart": "Rue, numéro ou lieu de départ", "arrivee": "Rue, numéro ou destination",
-            "quartier_depart": "Quartier (facultatif)", "quartier_arrivee": "Quartier (facultatif)",
+            "quartier_depart": "Quartier de départ (obligatoire)", "quartier_arrivee": "Quartier d’arrivée (obligatoire)",
             "repere_depart": "Repère (facultatif)", "repere_arrivee": "Repère (facultatif)",
             "nom_contact": "Nom du contact (facultatif)",
             "categorie_colis": "Type de contenu (facultatif)",

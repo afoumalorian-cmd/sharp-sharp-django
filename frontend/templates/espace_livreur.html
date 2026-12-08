@@ -9,6 +9,7 @@
       <!-- Formulaire de connexion -->
 
       <h1>Connexion livreur</h1>
+      {% include "message_session_expiree.html" %}
 
       <form
         class="card"
@@ -92,15 +93,12 @@
 
           <article class="card element-interactif">
 
-            <h2>
-              {{ livraison.adresse_depart }} → {{ livraison.adresse_arrivee }}
-            </h2>
+            <div class="entete-course">
+              <p class="muted">{{ livraison.get_service_display }}</p>
+              <p class="status">{{ livraison.libelle_statut }}</p>
+            </div>
 
-            <p class="status">
-              {{ livraison.libelle_statut }}
-            </p>
-
-            <p>{{ livraison.get_service_display }}</p>
+            <h2>{{ livraison.adresse_depart }} → {{ livraison.adresse_arrivee }}</h2>
 
             {% if course.action and livraison.statut != "retour" %}
               <p>
@@ -116,6 +114,9 @@
             {% if livraison.nom_contact %}<p>Contact {{ livraison.nom_contact }}</p>{% endif %}
             {% if livraison.categorie_colis %}<p>Contenu {{ livraison.get_categorie_colis_display }}</p>{% endif %}
             {% if livraison.prevue_pour %}<p>Prise en charge planifiée le {{ livraison.prevue_pour|date:"j F Y à H\hi" }}</p>{% else %}<p>Prise en charge maintenant</p>{% endif %}
+            <dl class="horaires-course">
+              {% include "horaires_livraison.html" with livraison=livraison only %}
+            </dl>
             {% if course.planifiee %}<p class="muted">L’action de prise en charge sera disponible à l’heure prévue.</p>{% endif %}
             {% if livraison.instructions %}<p>{{ livraison.instructions|linebreaksbr }}</p>{% endif %}
 

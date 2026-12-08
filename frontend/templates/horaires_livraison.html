@@ -1,0 +1,8 @@
+<div>
+  <dt>{% if livraison.service == "moto" %}Prise en charge du passager{% elif livraison.service == "achats" %}Récupération des achats{% else %}Prise en charge du colis{% endif %}</dt>
+  <dd>{% if livraison.prise_en_charge_le %}<time datetime="{{ livraison.prise_en_charge_le|date:'c' }}">{{ livraison.prise_en_charge_le|date:"j F Y à H\hi" }}</time>{% else %}Non enregistrée{% endif %}</dd>
+</div>
+<div>
+  <dt>{% if livraison.service == "moto" %}Fin de la course{% elif livraison.service == "achats" %}Remise des achats{% else %}Dépôt du colis{% endif %}</dt>
+  <dd>{% if livraison.remise_le %}<time datetime="{{ livraison.remise_le|date:'c' }}">{{ livraison.remise_le|date:"j F Y à H\hi" }}</time>{% else %}Non enregistrée{% endif %}</dd>
+</div>

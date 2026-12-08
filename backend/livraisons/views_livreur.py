@@ -8,6 +8,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import F, Q
+from django.db.models.functions import Coalesce
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -229,7 +230,14 @@ def avancer_course(request, reference):
 
             return redirect("mes_courses")
 
-    if course.update(statut=etape[0]):
+    # Enregistrer l’heure réelle dans la même écriture que la transition.
+    changements = {"statut": etape[0]}
+    if etape[0] == Livraison.Statut.RECUPEREE:
+        changements["prise_en_charge_le"] = Coalesce("prise_en_charge_le", timezone.now())
+    elif etape[0] == Livraison.Statut.LIVREE:
+        changements["remise_le"] = Coalesce("remise_le", timezone.now())
+
+    if course.update(**changements):
         messages.success(request, "Le statut de la course a été mis à jour.")
     else:
         messages.warning(request, "La course a changé ou la validation est bloquée.")

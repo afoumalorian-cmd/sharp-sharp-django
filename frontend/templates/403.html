@@ -6,14 +6,22 @@
   <section class="carte contenu-etroit">
     {% if csrf_expire %}
       <h1>Formulaire expiré</h1>
-      <p>Rechargez la page de connexion ou retournez au formulaire pour réessayer.</p>
+      {% if reprise %}
+        <p>Rouvrez votre espace pour charger un nouveau formulaire avant de réessayer.</p>
+      {% else %}
+        <p>Reconnectez-vous pour charger un nouveau formulaire.</p>
+      {% endif %}
     {% else %}
       <h1>Accès réservé</h1>
       <p>Connectez-vous avec un compte habilité pour l’espace demandé.</p>
     {% endif %}
     <div class="actions">
-      <a class="bouton bouton-principal" href="{% url 'clients:connexion' %}">Connexion client</a>
-      <a class="bouton" href="{% url 'connexion_livreur' %}">Connexion livreur</a>
+      {% if reprise %}
+        <a class="bouton bouton-principal" href="{{ reprise }}">{% if page_livreur %}Retour à mes courses{% else %}Retour à l’accueil{% endif %}</a>
+      {% else %}
+        <a class="bouton bouton-principal" href="{% url 'clients:connexion' %}">Connexion client</a>
+        <a class="bouton" href="{% url 'connexion_livreur' %}">Connexion livreur</a>
+      {% endif %}
     </div>
   </section>
 {% endblock %}

@@ -104,6 +104,8 @@ class Livraison(models.Model):
     instructions = models.TextField("Précisions", blank=True, max_length=1000)
     prix_fcfa = models.PositiveIntegerField("Prix en FCFA")
     creee_le = models.DateTimeField("Créée le", auto_now_add=True)
+    prise_en_charge_le = models.DateTimeField("Prise en charge réelle", null=True, blank=True, editable=False)
+    remise_le = models.DateTimeField("Remise ou fin réelle", null=True, blank=True, editable=False)
     statut = models.CharField(
         max_length=16,
         choices=Statut.choices,

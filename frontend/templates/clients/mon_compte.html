@@ -28,7 +28,7 @@
           <ul class="liste-profil groupe-interactif">
             {% for commande in commandes_recentes %}
               <li class="element-interactif">
-                <a class="ligne-profil" href="{% url 'clients:detail_commande' commande.reference %}">
+                <a class="ligne-profil resume-commande" href="{% url 'clients:detail_commande' commande.reference %}">
                   <span>
                     <strong>{{ commande.get_service_display }} · {{ commande.numero_reference }}</strong>
                     <span class="discret">{{ commande.adresse_depart }} → {{ commande.adresse_arrivee }}</span>

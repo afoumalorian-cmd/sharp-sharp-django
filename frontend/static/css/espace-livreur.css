@@ -1,5 +1,5 @@
 /* Styles de l’espace livreur et de ses formulaires de course. */
-.navigation-livreur, .entete-course, .filtres-courses {
+.navigation-livreur, .filtres-courses {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -12,12 +12,18 @@
 .filtres-courses > div { flex: 1 1 12rem; min-width: 0; }
 .filtres-courses button { margin: 0; }
 .filtres-courses a { align-self: center; }
-.entete-course { justify-content: space-between; }
+.entete-course {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  align-items: start;
+  gap: .5rem 1rem;
+}
+.entete-course .status { text-align: end; overflow-wrap: anywhere; }
 .entete-course p { margin: 0; }
 .fiche-historique h2 { margin: .55rem 0 .85rem; overflow-wrap: anywhere; }
-.fiche-historique dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .6rem 1rem; margin-bottom: 0; }
-.fiche-historique dt { color: var(--muted); font-size: .85rem; }
-.fiche-historique dd { margin: .15rem 0 0; }
+.fiche-historique dl, .horaires-course { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .6rem 1rem; margin-bottom: 0; }
+.fiche-historique dt, .horaires-course dt { color: var(--muted); font-size: .85rem; }
+.fiche-historique dd, .horaires-course dd { margin: .15rem 0 0; }
 .pagination-livreur { justify-content: center; }
 
 .profil-identification {
@@ -73,9 +79,7 @@ body {
   margin-inline: auto;
 }
 
-header {
-  border-bottom: 1px solid var(--border);
-}
+.entete-livreur { border-bottom: 1px solid var(--border); }
 
 .topbar {
   display: flex;

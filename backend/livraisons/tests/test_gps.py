@@ -29,6 +29,8 @@ class PositionsCommandeTests(TestCase):
             "service": Livraison.Service.COLIS,
             "depart": "",
             "arrivee": "Marché de Poto-Poto",
+            "quartier_depart": "Bacongo",
+            "quartier_arrivee": "Poto-Poto",
             "telephone": "+242061000000",
             "latitude_depart": "-4.258900",
             "longitude_depart": "15.271000",
@@ -49,6 +51,12 @@ class PositionsCommandeTests(TestCase):
         self.assertContains(suivi, "Voir le départ sur la carte")
         self.assertContains(suivi, "Voir l’arrivée sur la carte")
         self.assertContains(suivi, "?mlat=-4.258900&amp;mlon=15.271000")
+
+    def test_quartiers_obligatoires_meme_en_mode_gps(self):
+        reponse = self.commander(quartier_depart=" ", quartier_arrivee="")
+        for champ in ("quartier_depart", "quartier_arrivee"):
+            self.assertTrue(reponse.context["form"].has_error(champ, "required"))
+        self.assertFalse(Livraison.objects.exists())
 
     def test_refus_des_positions_incompletes_et_hors_limites(self):
         for modifications, champ in (
