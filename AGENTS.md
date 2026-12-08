@@ -35,20 +35,20 @@ sécurisée, maintenable et adaptée aux ordinateurs et smartphones.
 
 ## 4. Architecture
 
-- config/ : configuration générale de Django.
-- clients/ : comptes, profils et fonctionnalités client.
-- livraisons/ : commandes, livreurs, suivi et incidents.
-- templates/ : interfaces HTML.
-- static/css/ : feuilles de style.
-- static/js/ : scripts JavaScript.
-- static/images/ : ressources graphiques.
-- .github/workflows/ : pipelines CI/CD.
+- `backend/config/` contient la configuration, les routes et les points d’entrée Django.
+- `backend/clients/` contient les comptes, les profils et les fonctionnalités client.
+- `backend/livraisons/` contient les commandes, les livreurs, le suivi et les incidents.
+- Chaque application Django contient ses migrations et ses tests.
+- `frontend/templates/` contient les pages HTML rendues par Django, y compris les pages client et livreur.
+- `frontend/static/` regroupe le CSS, le JavaScript et les images.
+- `manage.py` et `requirements.txt` restent à la racine du dépôt, avec le pipeline dans `.github/workflows/`.
+- La base SQLite locale et le fichier `.env` restent à la racine et sont ignorés par Git.
 
-Organiser les nouvelles fonctionnalités dans les applications
-Django appropriées.
-
-Séparer la logique métier, les vues, les formulaires,
-les templates et les ressources statiques.
+Lancer les commandes Django depuis la racine du dépôt. Les points d’entrée
+de déploiement sont `backend.config.wsgi:application` et `backend.config.asgi:application`.
+Pour les imports Python, utiliser `backend.clients` et `backend.livraisons`
+entre les applications. Conserver les labels Django `clients` et `livraisons`
+dans les migrations et les relations entre modèles.
 
 ## 5. Design et expérience utilisateur
 

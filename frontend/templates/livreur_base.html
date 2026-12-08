@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Espace livreur{% endblock %} · Sharp Sharp</title>
+  <link rel="stylesheet" href="{% static 'css/espace-livreur.css' %}">
+  <link rel="stylesheet" href="{% static 'css/interactions.css' %}">
+  <script defer src="{% static 'js/interactions.js' %}"></script>
+</head>
+<body class="theme-livreur">
+  <header>
+    <div class="wrap topbar">
+      <span class="brand">SHARP SHARP</span>
+      {% if user.is_authenticated and not page_connexion %}
+        <nav class="navigation-livreur" aria-label="Espace livreur">
+          <a href="{% url 'mes_courses' %}" {% block courses_active %}{% endblock %}>Mes courses</a>
+          <a href="{% url 'historique_livreur' %}" {% block historique_actif %}{% endblock %}>Historique</a>
+          <a href="{% url 'profil_livreur' %}" {% block profil_actif %}{% endblock %}>Mon profil</a>
+        </nav>
+        <form method="post" action="{% url 'deconnexion_livreur' %}">
+          {% csrf_token %}
+          <button class="secondary" type="submit">Se déconnecter</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+  <main class="wrap">
+    {% block contenu %}{% endblock %}
+  </main>
+</body>
+</html>

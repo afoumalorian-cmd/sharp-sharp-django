@@ -1,0 +1,51 @@
+{% extends "livreur_base.html" %}
+
+{% block titre %}Mon profil livreur{% endblock %}
+{% block profil_actif %}aria-current="page"{% endblock %}
+
+{% block contenu %}
+  <h1>Mon profil</h1>
+
+  <section class="card profil-identification" aria-labelledby="titre-equipement">
+    <h2 id="titre-equipement">Numéro d’équipement</h2>
+    <p class="profil-numero">{{ livreur.numero_equipement }}</p>
+    <p class="muted">Ce numéro doit être visible sur votre équipement Sharp Sharp.</p>
+  </section>
+
+  <section class="card" aria-labelledby="titre-informations">
+    <h2 id="titre-informations">Mes informations</h2>
+    <dl class="profil-informations">
+      <div>
+        <dt>Nom complet</dt>
+        <dd>{{ livreur.nom }}</dd>
+      </div>
+      <div>
+        <dt>Téléphone</dt>
+        <dd>{{ livreur.telephone|default:"Non renseigné" }}</dd>
+      </div>
+      <div>
+        <dt>Adresse e-mail</dt>
+        <dd>{{ user.email|default:"Non renseignée" }}</dd>
+      </div>
+      <div>
+        <dt>Identifiant de connexion</dt>
+        <dd>{{ user.get_username }}</dd>
+      </div>
+      <div>
+        <dt>Date d’entrée</dt>
+        <dd>
+          {% if livreur.date_entree %}
+            <time datetime="{{ livreur.date_entree|date:'Y-m-d' }}">{{ livreur.date_entree|date:"j F Y" }}</time>
+          {% else %}
+            À confirmer
+          {% endif %}
+        </dd>
+      </div>
+      <div>
+        <dt>Ancienneté</dt>
+        <dd>{{ anciennete|default:"À confirmer" }}</dd>
+      </div>
+    </dl>
+    <p class="profil-aide muted">Pour corriger ces informations, <a href="{{ contact_site.whatsapp }}">contactez l’équipe Sharp Sharp</a>.</p>
+  </section>
+{% endblock %}
