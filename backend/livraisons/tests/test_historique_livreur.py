@@ -48,7 +48,7 @@ class HistoriqueLivreurTests(TestCase):
         self.client.force_login(self.livreur.compte)
         reponse = self.client.get(reverse("historique_livreur"))
         for texte in ("Moungali → Ouenzé", "Bacongo → Ouenzé", "1\u202f750 FCFA",
-                      "À confirmer", "Maintenant", "Planifiée", "Demandée le", "Course terminée"):
+                      "À confirmer", "Maintenant", "Planifiée", "Course terminée"):
             self.assertContains(reponse, texte)
         self.assertNotContains(reponse, self.course_tiers.depart)
         self.assertIn("no-store", reponse.headers["Cache-Control"])

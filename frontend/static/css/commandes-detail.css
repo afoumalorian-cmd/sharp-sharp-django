@@ -1,0 +1,171 @@
+.espace-commandes { max-width: 62rem; margin-inline: auto; }
+.espace-commandes h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
+.journal-commandes, .detail-commande {
+  --commande-surface: #faf8f3;
+  --commande-bordure: #e8e1d3;
+  --commande-discret: #605d55;
+  --commande-accent: #ffd400;
+}
+.journal-commandes { display: grid; gap: 1.15rem; }
+.journal-date {
+  margin: 0 0 .45rem;
+  color: var(--commande-discret);
+  font-size: .85rem;
+  font-weight: 750;
+}
+.journal-date::first-letter { text-transform: uppercase; }
+.journal-liste { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.journal-ligne {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(40%);
+  align-items: center;
+  gap: clamp(.5rem, 2vw, .9rem);
+  min-height: 4.5rem;
+  padding: .62rem .75rem;
+  border: 1px solid var(--commande-bordure);
+  border-radius: .95rem;
+  background: var(--commande-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.journal-ligne:is(:hover, :focus-visible) {
+  border-color: #9c7800;
+  box-shadow: 0 .25rem .75rem #17141019;
+}
+.service-symbole {
+  display: grid;
+  place-items: center;
+  width: clamp(2rem, 8vw, 2.75rem);
+  aspect-ratio: 1;
+  border-radius: .7rem;
+  color: #271f05;
+  background: #ffe77a;
+}
+.service-symbole svg { width: 64%; height: 64%; }
+.journal-contenu, .journal-meta { display: grid; gap: .12rem; min-width: 0; }
+.journal-contenu strong { font-size: .94rem; line-height: 1.25; }
+.journal-heure { white-space: nowrap; }
+.journal-adresses, .journal-mode { color: var(--commande-discret); font-size: .79rem; }
+.journal-adresses { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.journal-meta { align-self: start; justify-items: end; text-align: end; font-size: .78rem; }
+.journal-reference { color: var(--commande-discret); font-size: .72rem; }
+.badge-commande {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  padding: .2rem .55rem;
+  border-radius: .6rem;
+  background: #f9edb4;
+  color: #594300;
+  font-size: .74rem;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.badge-commande[data-statut="livree"] { background: #dceee0; color: #16482b; }
+.badge-commande[data-statut="annulee"] { background: #f9e1df; color: #792d28; }
+
+.detail-commande { display: grid; gap: 1rem; margin-block: 0 1.25rem; }
+.detail-bandeau {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(40%);
+  align-items: start;
+  gap: .75rem;
+  padding: clamp(.75rem, 3vw, 1.3rem);
+  border-radius: 1rem;
+  background: #1b1810;
+  color: #fff;
+}
+.detail-bandeau h2 { margin: .15rem 0; }
+.detail-bandeau time { font-size: .85rem; color: #f4e5ac; }
+.detail-bandeau .detail-reference { color: #f4e5ac; }
+.detail-colonnes, .detail-panneaux { display: grid; gap: .8rem; align-items: start; }
+.detail-carte {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(.85rem, 3vw, 1.25rem);
+  border: 1px solid var(--commande-bordure);
+  border-radius: 1rem;
+  background: var(--commande-surface);
+  overflow-wrap: anywhere;
+}
+.detail-carte h2 { margin: 0 0 .7rem; font-size: 1.2rem; }
+.detail-carte dl, .detail-reference, .detail-score { margin: 0; }
+.detail-reference { color: var(--commande-discret); font-size: .8rem; }
+.detail-parcours { display: grid; gap: .65rem; }
+.detail-parcours > div { border-inline-start: 2px solid #ca9f0e; padding-inline-start: .65rem; }
+.detail-carte dt { color: var(--commande-discret); font-size: .82rem; }
+.detail-carte dd { margin: .12rem 0 0; }
+.detail-carte .detail-horaires {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .65rem .85rem;
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--commande-bordure);
+}
+.detail-paiement > div { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.detail-paiement > div + div { margin-block-start: .55rem; }
+.detail-paiement dd { text-align: end; }
+.detail-identite { display: flex; align-items: center; gap: .65rem; }
+.portrait-commande {
+  flex: 0 0 3.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: .85rem;
+  object-fit: cover;
+  background: #ffe77a;
+  color: #231b05;
+}
+span.portrait-commande { display: grid; place-items: center; font-weight: 850; }
+.detail-score { font-size: .82rem; }
+.lien-detail-retour { display: inline-block; margin-block: .35rem; color: inherit; }
+.formulaire-evaluation fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.choix-note { display: flex; flex-wrap: wrap; gap: .3rem; }
+.choix-note label { position: relative; margin: 0; }
+.choix-note input[type="radio"], .lecture-evaluation {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.choix-note input + span {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: .2rem;
+  border: 1px solid var(--commande-bordure);
+  border-radius: .55rem;
+  cursor: pointer;
+}
+.choix-note input:checked + span { background: var(--commande-accent); color: #171410; border-color: #9c7800; }
+.choix-note input:focus-visible + span { outline: 2px solid #b68b00; outline-offset: 2px; }
+.formulaire-evaluation { gap: .75rem; }
+.commentaire-evaluation .helptext { margin-block-start: .25rem; color: var(--commande-discret); font-size: .82rem; }
+.bouton-note {
+  width: auto;
+  min-height: 2.75rem;
+  justify-self: start;
+  padding: .5rem .85rem;
+  border: 1px solid #d5ad00;
+  border-radius: .55rem;
+  font: inherit;
+  font-weight: 750;
+  color: #171410;
+  background: var(--commande-accent);
+  cursor: pointer;
+}
+.bouton-note:hover { background: #ffe15a; }
+@media (width < 48rem) {
+  .detail-panneaux { display: contents; }
+  .detail-personne { grid-row: 1; }
+}
+@media (min-width: 48rem) {
+  .detail-colonnes { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .journal-ligne { transition: none; } }

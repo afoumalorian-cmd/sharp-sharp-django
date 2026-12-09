@@ -6,6 +6,4 @@
   background-color: #fff;
 }
 
-.theme-livreur .entete-fixe { background-color: var(--background, #0b0b0b); }
-
 html { scroll-padding-block-start: var(--hauteur-entete, 5rem); }

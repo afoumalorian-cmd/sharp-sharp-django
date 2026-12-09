@@ -1,257 +1,32 @@
-/* Styles de l’espace livreur et de ses formulaires de course. */
-.navigation-livreur, .filtres-courses {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .6rem 1rem;
+.navigation-espace-livreur .navigation-lien .icone { display: block; }
+@media (width <= 28rem) {
+  .navigation-espace-livreur .navigation-lien:not(.bouton) {
+    padding-inline: .35rem;
+    gap: .28rem;
+  }
 }
-
-.navigation-livreur a, .filtres-courses a { color: inherit; text-underline-offset: .2em; }
-.navigation-livreur a[aria-current="page"] { color: #ffd400; font-weight: 750; }
-.filtres-courses { align-items: end; }
-.filtres-courses > div { flex: 1 1 12rem; min-width: 0; }
-.filtres-courses button { margin: 0; }
-.filtres-courses a { align-self: center; }
-.entete-course {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) fit-content(45%);
-  align-items: start;
-  gap: .5rem 1rem;
-}
-.entete-course .status { text-align: end; overflow-wrap: anywhere; }
-.entete-course p { margin: 0; }
-.fiche-historique h2 { margin: .55rem 0 .85rem; overflow-wrap: anywhere; }
-.fiche-historique dl, .horaires-course { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .6rem 1rem; margin-bottom: 0; }
-.fiche-historique dt, .horaires-course dt { color: var(--muted); font-size: .85rem; }
-.fiche-historique dd, .horaires-course dd { margin: .15rem 0 0; }
-.pagination-livreur { justify-content: center; }
-
-.profil-identification {
-  border-color: var(--yellow);
-  background: #211d0e;
-}
-.profil-numero {
-  color: var(--yellow);
-  font-size: clamp(1.7rem, 7vw, 2.8rem);
-  font-weight: 850;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .06em;
-  overflow-wrap: anywhere;
-}
-.profil-informations {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: .75rem 1.25rem;
-  margin-block: 1rem;
-}
-.profil-informations dt { color: var(--muted); font-size: .88rem; }
-.profil-informations dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
-.profil-aide { border-top: 1px solid var(--border); padding-top: .75rem; }
-.profil-aide a { color: var(--yellow); }
-
-.position-trajet { display: flex; flex-wrap: wrap; gap: .65rem 1rem; margin-block: .75rem; }
-.position-trajet a { color: #ffd400; }
-
-:root {
-  color-scheme: dark;
-  --background: #0b0b0b;
-  --surface: #151515;
-  --border: #444;
-  --text: #f7f7f7;
-  --muted: #b9b9b9;
-  --yellow: #ffd400;
-  --error: #ffaaaa;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font: 1rem/1.5 system-ui, sans-serif;
-}
-
-.wrap {
-  width: min(100% - 2rem, 44rem);
-  margin-inline: auto;
-}
-
-.entete-livreur { border-bottom: 1px solid var(--border); }
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .75rem;
-  padding-block: .85rem;
-}
-
-.brand {
-  font-weight: 900;
-  letter-spacing: .05em;
-}
-
-main {
-  padding-block: clamp(1.5rem, 6vw, 3.5rem);
-}
-
-h1 {
-  margin: 0 0 1.25rem;
-  font-size: clamp(2rem, 7vw, 3.25rem);
-}
-
-h2 {
-  margin: 0 0 .5rem;
-  font-size: 1.2rem;
-  overflow-wrap: anywhere;
-}
-
-p {
-  margin: .5rem 0;
-}
-
-.status {
-  color: var(--yellow);
-  font-weight: 800;
-}
-
-.muted {
-  color: var(--muted);
-}
-
-.reference {
-  overflow-wrap: anywhere;
-}
-
-.errorlist,
-.warning {
-  color: var(--error);
-}
-
-/* Notifications et messages de validation */
-
-.notifications {
-  display: grid;
-  gap: .5rem;
-  margin-bottom: 1rem;
-}
-
-.notification {
-  margin: 0;
-  padding: .85rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: .5rem;
+.filtres-courses { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.filtres-courses > div { flex: 1 1 12rem; }
+.filtres-courses select, .actions-course select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .55rem;
+  border: 1px solid var(--bordure);
+  border-radius: .55rem;
   background: var(--surface);
-}
-
-.notification-error {
-  border-color: #ff7777;
-  background: #351717;
-  color: #ffd8d8;
-}
-
-.notification-warning {
-  border-color: var(--yellow);
-  background: #292204;
-  color: #fff0b5;
-}
-
-.notification-success {
-  border-color: #39865b;
-  background: #142a1d;
-  color: #a5e8bd;
-}
-
-/* Cartes des livraisons */
-
-.card {
-  margin-bottom: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: .5rem;
-  background: var(--surface);
-}
-
-/* Champs et boutons */
-
-label {
-  display: block;
-  margin: .75rem 0 .25rem;
-  font-weight: 700;
-}
-
-input:not([type="hidden"]),
-select,
-button {
-  min-height: 44px;
-  padding: .65rem .85rem;
-  border: 1px solid var(--border);
-  border-radius: .4rem;
+  color: inherit;
   font: inherit;
 }
-
-input:not([type="hidden"]),
-select {
-  width: 100%;
-  background: var(--background);
-  color: inherit;
-}
-
-button {
-  background: var(--yellow);
-  color: var(--background);
-  border-color: var(--yellow);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.card button {
-  width: 100%;
+.signalement-course {
   margin-top: 1rem;
-}
-
-.secondary {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--border);
-}
-
-/* Gestion des incidents */
-
-.incident-form {
-  margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--bordure);
 }
-
-.incident-button {
-  background: transparent;
-  color: var(--error);
-  border-color: #c65a5a;
+.avatar-livreur { object-fit: cover; }
+.profil-informations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem 1rem;
 }
-
-.incident-button:hover {
-  background: #351717;
-}
-
-.incident-notice {
-  margin-top: 1rem;
-  padding: 1rem;
-  border: 1px solid #c65a5a;
-  border-radius: .5rem;
-  background: #351717;
-  color: #ffd8d8;
-}
-
-.incident-notice p {
-  margin: .35rem 0;
-}
-
-:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 3px;
-}
+.profil-informations dt { font-size: .85rem; color: var(--secondaire); }
+.profil-informations dd { margin: .15rem 0 0; overflow-wrap: anywhere; }

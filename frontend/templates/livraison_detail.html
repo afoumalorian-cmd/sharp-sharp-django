@@ -1,25 +1,99 @@
-<section class="receipt carte" aria-labelledby="statut-actuel">
-  <p class="status-label discret">Statut actuel</p>
-  <h2 class="status statut" id="statut-actuel">{{ livraison.libelle_statut }}</h2>
+<div class="detail-commande">
+  <section class="detail-bandeau" aria-labelledby="detail-service">
+    <span class="service-symbole">{% include "icone.html" with nom=livraison.service only %}</span>
+    <div>
+      <p class="detail-reference">{{ livraison.numero_reference }}</p>
+      <h2 id="detail-service">{{ livraison.get_service_display }}</h2>
+      <time datetime="{{ livraison.creee_le|date:'c' }}">{{ livraison.creee_le|date:"j F Y à H\hi" }}</time>
+    </div>
+    <p class="badge-commande" data-statut="{{ livraison.statut }}">{{ livraison.libelle_statut }}</p>
+  </section>
 
-  <dl class="fiche">
-    <div><dt>Service</dt><dd>{{ livraison.get_service_display }}</dd></div>
-    <div><dt>Trajet</dt><dd>{{ livraison.adresse_depart }} → {{ livraison.adresse_arrivee }}</dd></div>
-    {% if livraison.nom_contact %}<div><dt>Contact</dt><dd>{{ livraison.nom_contact }}</dd></div>{% endif %}
-    {% if livraison.categorie_colis %}<div><dt>Contenu</dt><dd>{{ livraison.get_categorie_colis_display }}</dd></div>{% endif %}
-    {% if livraison.prevue_pour %}<div><dt>Prise en charge souhaitée</dt><dd><time datetime="{{ livraison.prevue_pour|date:'c' }}">{{ livraison.prevue_pour|date:"j F Y à H\hi" }}</time></dd></div>{% endif %}
-    {% include "horaires_livraison.html" with livraison=livraison only %}
-    <div><dt>Tarif</dt><dd><strong>{% if livraison.prix_fcfa %}{{ prix_fcfa }} FCFA{% else %}À confirmer{% endif %}</strong></dd></div>
-    {% if livraison.instructions %}<div><dt>Précisions</dt><dd>{{ livraison.instructions|linebreaksbr }}</dd></div>{% endif %}
-    <div><dt>Date de commande</dt><dd><time datetime="{{ livraison.creee_le|date:'c' }}">{{ livraison.creee_le|date:"j F Y" }}</time></dd></div>
-    <div><dt>Référence de commande</dt><dd>{{ livraison.numero_reference }}</dd></div>
-  </dl>
-  {% include "carte_trajet.html" with livraison=livraison only %}
-  {% if code_remise %}
-    <section class="bloc-code" aria-labelledby="titre-code">
-      <h3 id="titre-code">Code de remise</h3>
-      <p><strong class="code-remise">{{ code_remise }}</strong></p>
-      {% if livraison.service == "moto" %}<p>Communiquez ce code au pilote à la fin de votre course.</p>{% else %}<p>Transmettez ce code au destinataire. Il le donnera au livreur à la réception de la commande.</p>{% endif %}
+  <div class="detail-colonnes">
+    <section class="detail-carte" aria-labelledby="detail-trajet">
+      <h2 id="detail-trajet">Trajet</h2>
+      <dl class="detail-parcours">
+        <div><dt>Départ</dt><dd>{{ livraison.adresse_depart }}</dd></div>
+        <div><dt>Arrivée</dt><dd>{{ livraison.adresse_arrivee }}</dd></div>
+      </dl>
+      {% include "carte_trajet.html" with livraison=livraison only %}
+      <dl class="detail-horaires">
+        <div><dt>Prise en charge souhaitée</dt><dd>{% if livraison.prevue_pour %}<time datetime="{{ livraison.prevue_pour|date:'c' }}">{{ livraison.prevue_pour|date:"j F Y à H\hi" }}</time>{% else %}Maintenant{% endif %}</dd></div>
+        {% include "horaires_livraison.html" with livraison=livraison only %}
+        {% if livraison.service != "moto" and livraison.nom_contact %}<div><dt>Contact</dt><dd>{{ livraison.nom_contact }}</dd></div>{% endif %}
+        {% if livraison.categorie_colis %}<div><dt>Contenu</dt><dd>{{ livraison.get_categorie_colis_display }}</dd></div>{% endif %}
+        {% if livraison.instructions %}<div><dt>Précisions</dt><dd>{{ livraison.instructions|linebreaksbr }}</dd></div>{% endif %}
+      </dl>
     </section>
-  {% endif %}
-</section>
+
+    <div class="detail-panneaux">
+      {% if actions_course %}{% include "actions_course_livreur.html" %}{% endif %}
+      {% if partenaire %}
+        <section class="detail-carte detail-personne" aria-labelledby="detail-partenaire">
+          <h2 id="detail-partenaire">{% if cote_client %}Votre livreur{% else %}Client{% endif %}</h2>
+          <div class="detail-identite">
+            {% if cote_client and livraison.livreur.photo %}
+              <img src="{% url 'clients:portrait_livreur' livraison.reference %}" width="56" height="56" alt="" class="portrait-commande">
+            {% else %}
+              <span class="portrait-commande" aria-hidden="true">{{ partenaire|slice:":1"|upper }}</span>
+            {% endif %}
+            <div>
+              <strong>{{ partenaire }}</strong>
+              {% if score.nombre %}<p class="detail-score">★ {{ score.moyenne|floatformat:1 }}/5 · {{ score.nombre }} avis</p>{% else %}<p class="detail-reference">Aucun avis pour le moment</p>{% endif %}
+            </div>
+          </div>
+        </section>
+      {% elif cote_client or cote_livreur %}
+        <section class="detail-carte detail-personne" aria-labelledby="detail-partenaire">
+          {% if cote_client %}
+            <h2 id="detail-partenaire">Votre livreur</h2>
+            <p>Aucun livreur affecté.</p>
+          {% else %}
+            <h2 id="detail-partenaire">Client</h2>
+            <p>Client non renseigné.</p>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <section class="detail-carte" aria-labelledby="detail-paiement">
+        <h2 id="detail-paiement">Prix et paiement</h2>
+        <dl class="detail-paiement">
+          <div><dt>Tarif</dt><dd><strong>{% if livraison.prix_fcfa %}{{ prix_fcfa }} FCFA{% else %}À confirmer{% endif %}</strong></dd></div>
+          <div><dt>Mode de paiement</dt><dd>{{ livraison.get_mode_paiement_display|default:"Non renseigné" }}</dd></div>
+        </dl>
+      </section>
+
+      {% if code_remise %}
+        <section class="detail-carte bloc-code" aria-labelledby="titre-code">
+          <h2 id="titre-code">Code de remise</h2>
+          <p><strong class="code-remise">{{ code_remise }}</strong></p>
+          {% if livraison.service == "moto" %}<p>Communiquez ce code au pilote à la fin de votre course.</p>{% else %}<p>Transmettez ce code au destinataire. Il le donnera au livreur à la réception de la commande.</p>{% endif %}
+        </section>
+      {% endif %}
+
+      {% if formulaire_evaluation or note_envoyee %}
+        <section class="detail-carte" aria-labelledby="titre-evaluation">
+          <h2 id="titre-evaluation">{% if cote_client %}Évaluer votre livreur{% else %}Évaluer le client{% endif %}</h2>
+          {% if note_envoyee %}
+            <p>Votre note · <strong>{{ note_envoyee }}/5</strong></p>
+          {% else %}
+            <form method="post" class="formulaire formulaire-evaluation">
+              {% csrf_token %}
+              <fieldset>
+                <legend class="lecture-evaluation">Votre note</legend>
+                {{ formulaire_evaluation.note.errors }}
+                <div class="choix-note">
+                  {% for choix in formulaire_evaluation.note %}
+                    <label>{{ choix.tag }}<span aria-hidden="true">★ {{ forloop.counter }}</span><span class="lecture-evaluation">{{ choix.choice_label }}</span></label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+              <div class="commentaire-evaluation">{{ formulaire_evaluation.commentaire.as_field_group }}</div>
+              <button class="bouton-note" type="submit">Envoyer l’évaluation</button>
+            </form>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+  </div>
+</div>

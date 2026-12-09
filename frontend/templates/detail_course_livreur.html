@@ -1,0 +1,12 @@
+{% extends "livreur_base.html" %}
+{% load static %}
+{% block ressources_livreur %}<link rel="stylesheet" href="{% static 'css/commandes-detail.css' %}">{% endblock %}
+{% block titre %}Détail de la course{% endblock %}
+{% block contenu %}
+  <div class="espace-commandes">
+    <a class="lien-detail-retour" href="{% url 'historique_livreur' %}">Retour à l’historique</a>
+    <h1>Détail de la course</h1>
+    {% include "livraison_detail.html" %}
+    <a class="lien-detail-retour" href="{% url 'mes_courses' %}">Voir mes courses</a>
+  </div>
+{% endblock %}

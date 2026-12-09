@@ -196,24 +196,24 @@ class LivreurTests(TestCase):
 
         response = self.client.get(self.url)
 
-        courses = response.context["courses"]
+        courses = list(response.context["page"])
 
         self.assertEqual(
-            courses[0]["livraison"].reference,
+            courses[0].reference,
             recente.reference,
         )
 
         self.assertEqual(
-            courses[1]["livraison"].reference,
+            courses[1].reference,
             ancienne.reference,
         )
 
     # Progression des livraisons
 
     def test_action_recuperation_disponible(self):
-        self.creer_course()
+        livraison = self.creer_course()
 
-        response = self.client.get(self.url)
+        response = self.client.get(reverse("detail_course_livreur", args=[livraison.reference]))
 
         self.assertContains(
             response,
@@ -238,11 +238,11 @@ class LivreurTests(TestCase):
         )
 
     def test_action_demarrage_disponible(self):
-        self.creer_course(
+        livraison = self.creer_course(
             statut=Livraison.Statut.RECUPEREE,
         )
 
-        response = self.client.get(self.url)
+        response = self.client.get(reverse("detail_course_livreur", args=[livraison.reference]))
 
         self.assertContains(
             response,
@@ -286,22 +286,20 @@ class LivreurTests(TestCase):
         )
 
     def test_action_absente_apres_livraison(self):
-        self.creer_course(
+        livraison = self.creer_course(
             statut=Livraison.Statut.LIVREE,
         )
 
-        response = self.client.get(self.url)
+        response = self.client.get(reverse("detail_course_livreur", args=[livraison.reference]))
 
-        course = response.context["courses"][0]
-
-        self.assertIsNone(course["action"])
+        self.assertIsNone(response.context["actions_course"])
 
     def test_formulaire_code_visible_en_livraison(self):
-        self.creer_course(
+        livraison = self.creer_course(
             statut=Livraison.Statut.EN_LIVRAISON,
         )
 
-        response = self.client.get(self.url)
+        response = self.client.get(reverse("detail_course_livreur", args=[livraison.reference]))
 
         self.assertContains(response, "Code de remise")
         self.assertContains(response, "Confirmer la remise")

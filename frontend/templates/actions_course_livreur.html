@@ -1,0 +1,42 @@
+<section class="detail-carte actions-course" aria-labelledby="titre-action">
+  <h2 id="titre-action">Gérer la course</h2>
+  {% if actions_course.planifiee %}
+    <p>L’action de prise en charge sera disponible à l’heure prévue.</p>
+  {% elif actions_course.incident %}
+    <p><strong>Incident signalé</strong> · {{ livraison.get_motif_incident_display }}</p>
+    <p>En attente d’une décision de l’équipe Sharp Sharp.</p>
+  {% elif actions_course.remise_bloquee %}
+    <p role="status"><strong>Validation bloquée</strong> · Cinq codes incorrects ont été saisis. Contactez l’équipe Sharp Sharp.</p>
+  {% elif actions_course.action %}
+    {% if livraison.service != "moto" and livraison.statut != "retour" and livraison.telephone %}
+      <p>Téléphone de contact · <strong>{{ livraison.telephone }}</strong></p>
+    {% endif %}
+    <form class="formulaire" method="post" action="{% url 'avancer_course' livraison.reference %}">
+      {% csrf_token %}
+      <input type="hidden" name="statut_attendu" value="{{ livraison.statut }}">
+      <input type="hidden" name="depuis_detail" value="1">
+      {% if actions_course.remise %}
+        <div>
+          <label for="code-remise">Code de remise</label>
+          <input id="code-remise" name="code_remise" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+        </div>
+      {% endif %}
+      <button class="bouton bouton-principal" type="submit">{{ actions_course.action }}</button>
+    </form>
+  {% endif %}
+
+  {% if actions_course.remise %}
+    <form class="formulaire signalement-course" method="post" action="{% url 'signaler_incident' livraison.reference %}">
+      {% csrf_token %}
+      <input type="hidden" name="depuis_detail" value="1">
+      <div>
+        <label for="motif-incident">Motif de l’incident</label>
+        <select id="motif-incident" name="motif" required>
+          <option value="">Choisir un motif</option>
+          {% for valeur, libelle in actions_course.motifs_incident %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="bouton" type="submit">Signaler un incident</button>
+    </form>
+  {% endif %}
+</section>

@@ -1,258 +1,30 @@
 {% extends "livreur_base.html" %}
-
+{% load static %}
+{% block ressources_livreur %}<link rel="stylesheet" href="{% static 'css/commandes-detail.css' %}">{% endblock %}
 {% block courses_active %}aria-current="page"{% endblock %}
-
 {% block contenu %}
-
-    {% if page_connexion %}
-
-      <!-- Formulaire de connexion -->
-
+  {% if page_connexion %}
+    <div class="contenu-etroit authentification">
       <h1>Connexion livreur</h1>
       {% include "message_session_expiree.html" %}
-
-      <form
-        class="card"
-        method="post"
-        action="{% url 'connexion_livreur' %}"
-      >
+      <form class="carte formulaire" method="post" action="{% url 'connexion_livreur' %}">
         {% csrf_token %}
-
-        {{ form.non_field_errors }}
-
-        <label for="{{ form.username.id_for_label }}">
-          {{ form.username.label }}
-        </label>
-
-        {{ form.username }}
-        {{ form.username.errors }}
-
-        <label for="{{ form.password.id_for_label }}">
-          Mot de passe
-        </label>
-
-        {{ form.password }}
-        {{ form.password.errors }}
-
-        {% if next %}
-          <input type="hidden" name="next" value="{{ next }}">
-        {% endif %}
-
-        <button type="submit">Se connecter</button>
+        {{ form.as_div }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="bouton bouton-principal" type="submit">Se connecter</button>
       </form>
       <p>Pas encore de compte ? <a href="{% url 'inscription_livreur' %}">Créer un compte livreur</a></p>
       <p><a href="{% url 'clients:connexion' %}">Connexion client</a></p>
-
-    {% else %}
-
+    </div>
+  {% else %}
+    <div class="espace-commandes">
       <h1>Mes courses</h1>
-
-      <!-- Notifications Django -->
-
-      {% if messages %}
-        <div class="notifications">
-
-          {% for message in messages %}
-
-            {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}
-
-              <p class="notification notification-error" role="alert">
-                <strong>Erreur</strong> · {{ message }}
-              </p>
-
-            {% elif message.level == DEFAULT_MESSAGE_LEVELS.WARNING %}
-
-              <p class="notification notification-warning" role="status">
-                <strong>Attention</strong> · {{ message }}
-              </p>
-
-            {% elif message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}
-
-              <p class="notification notification-success" role="status">
-                <strong>Succès</strong> · {{ message }}
-              </p>
-
-            {% else %}
-
-              <p class="notification" role="status">
-                {{ message }}
-              </p>
-
-            {% endif %}
-
-          {% endfor %}
-
-        </div>
+      {% if page.object_list %}
+        {% include "clients/liste_commandes.html" with commandes=page.object_list url_detail="detail_course_livreur" cote_livreur=True only %}
+      {% else %}
+        <p class="carte">Aucune course ne vous est affectée pour le moment.</p>
       {% endif %}
-
-      <!-- Liste des courses affectées au livreur -->
-
-      <div class="groupe-interactif">
-      {% for course in courses %}
-        {% with livraison=course.livraison %}
-
-          <article class="card element-interactif">
-
-            <div class="entete-course">
-              <p class="muted">{{ livraison.get_service_display }}</p>
-              <p class="status">{{ livraison.libelle_statut }}</p>
-            </div>
-
-            <h2>{{ livraison.adresse_depart }} → {{ livraison.adresse_arrivee }}</h2>
-
-            {% if course.action and livraison.statut != "retour" %}
-              <p>
-                Téléphone de contact
-                <strong>{{ livraison.telephone }}</strong>
-              </p>
-            {% endif %}
-
-            <p class="muted reference">
-              Référence {{ livraison.numero_reference }}
-            </p>
-            {% include "carte_trajet.html" with livraison=livraison only %}
-            {% if livraison.nom_contact %}<p>Contact {{ livraison.nom_contact }}</p>{% endif %}
-            {% if livraison.categorie_colis %}<p>Contenu {{ livraison.get_categorie_colis_display }}</p>{% endif %}
-            {% if livraison.prevue_pour %}<p>Prise en charge planifiée le {{ livraison.prevue_pour|date:"j F Y à H\hi" }}</p>{% else %}<p>Prise en charge maintenant</p>{% endif %}
-            <dl class="horaires-course">
-              {% include "horaires_livraison.html" with livraison=livraison only %}
-            </dl>
-            {% if course.planifiee %}<p class="muted">L’action de prise en charge sera disponible à l’heure prévue.</p>{% endif %}
-            {% if livraison.instructions %}<p>{{ livraison.instructions|linebreaksbr }}</p>{% endif %}
-
-            <!-- Blocage après cinq codes incorrects -->
-
-            {% if course.remise_bloquee %}
-
-              <div class="incident-notice" role="status">
-                <strong>Validation bloquée</strong>
-
-                <p>
-                  Cinq codes incorrects ont été saisis.
-                  Contacte l’équipe Sharp Sharp.
-                </p>
-              </div>
-
-            {% elif course.action %}
-
-              <!-- Formulaire de progression de la livraison -->
-
-              <form
-                method="post"
-                action="{% url 'avancer_course' livraison.reference %}"
-              >
-                {% csrf_token %}
-
-                <input
-                  type="hidden"
-                  name="statut_attendu"
-                  value="{{ livraison.statut }}"
-                >
-
-                {% if course.remise %}
-
-                  <!-- Vérification du code de remise -->
-
-                  <label for="code-{{ livraison.reference }}">
-                    Code de remise
-                  </label>
-
-                  <input
-                    id="code-{{ livraison.reference }}"
-                    name="code_remise"
-                    type="text"
-                    inputmode="numeric"
-                    pattern="[0-9]{6}"
-                    maxlength="6"
-                    autocomplete="off"
-                    aria-describedby="aide-code-{{ livraison.reference }}"
-                    required
-                  >
-
-                  <p
-                    class="muted"
-                    id="aide-code-{{ livraison.reference }}"
-                  >
-                    Saisis les six chiffres communiqués par le destinataire.
-                  </p>
-
-                {% endif %}
-
-                <button type="submit">
-                  {{ course.action.1 }}
-                </button>
-
-              </form>
-
-            {% endif %}
-
-            <!-- Affichage d'un incident en attente de traitement -->
-
-            {% if course.statut_incident %}
-
-              <div class="incident-notice" role="status">
-                <strong>Incident signalé</strong>
-
-                <p>
-                  Motif : {{ livraison.get_motif_incident_display }}
-                </p>
-
-                <p>
-                  En attente d’une décision de l’équipe Sharp Sharp.
-                </p>
-              </div>
-
-            {% elif course.remise %}
-
-              <!-- Formulaire de signalement d'un incident -->
-
-              <form
-                class="incident-form"
-                method="post"
-                action="{% url 'signaler_incident' livraison.reference %}"
-              >
-                {% csrf_token %}
-
-                <label for="motif-{{ livraison.reference }}">
-                  Motif de l’incident
-                </label>
-
-                <select
-                  id="motif-{{ livraison.reference }}"
-                  name="motif"
-                  required
-                >
-                  <option value="">Choisir un motif</option>
-
-                  {% for valeur, libelle in motifs_incident %}
-                    <option value="{{ valeur }}">
-                      {{ libelle }}
-                    </option>
-                  {% endfor %}
-
-                </select>
-
-                <button class="incident-button" type="submit">
-                  Signaler un incident
-                </button>
-
-              </form>
-
-            {% endif %}
-
-          </article>
-
-        {% endwith %}
-
-      {% empty %}
-
-        <p class="card">
-          Aucune course ne t’est affectée pour le moment.
-        </p>
-
-      {% endfor %}
-      </div>
-
-    {% endif %}
-
+      {% include "pagination_livreur.html" %}
+    </div>
+  {% endif %}
 {% endblock %}

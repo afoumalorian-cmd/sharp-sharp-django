@@ -87,6 +87,22 @@ class CommandesTests(TestCase):
         self.assertEqual(livraison.arrivee, "Ouenze")
         self.assertEqual(livraison.telephone, "+242060000000")
 
+    def test_moto_ne_conserve_pas_de_coordonnees_de_contact(self):
+        for coordonnees in ({"telephone": ""}, {"telephone": "invalide", "nom_contact": "Ancien contact"}):
+            with self.subTest(coordonnees=coordonnees):
+                reponse = self.commander(service=Livraison.Service.MOTO, mode_paiement="mobile", **coordonnees)
+                self.assertRedirects(reponse, reverse("confirmation_livraison"))
+                commande = Livraison.objects.latest("pk")
+                self.assertEqual(commande.telephone, "")
+                self.assertEqual(commande.nom_contact, "")
+                self.assertEqual(commande.mode_paiement, Livraison.Paiement.MOBILE)
+
+    def test_contact_reste_obligatoire_pour_colis_et_achats(self):
+        for service in (Livraison.Service.COLIS, Livraison.Service.ACHATS):
+            reponse = self.commander(service=service, telephone="", instructions="Deux cahiers")
+            self.assertTrue(reponse.context["form"].has_error("telephone", "required"))
+        self.assertFalse(Livraison.objects.exists())
+
     def test_documents_n_est_plus_un_service_distinct(self):
         response = self.commander(service=Livraison.Service.DOCUMENTS)
         self.assertTrue(response.context["form"].has_error("service"))

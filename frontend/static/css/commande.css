@@ -1,38 +1,115 @@
-/* Présente les groupes de champs et le récapitulatif sans modale. */
+/* Réservation, choix de service et récapitulatif de commande. */
 .page-commande { max-width: 70rem; margin-inline: auto; }
-.grille-demande { align-items: start; gap: 1.15rem; }
-.etapes-demande { display: grid; min-width: 0; gap: 1rem; }
-.formulaire .bloc-demande { margin: 0; padding: 1.1rem; }
-.formulaire .bloc-demande > legend { padding-inline: .5rem; font-size: 1.1rem; }
+.entete-demande {
+  margin-bottom: clamp(1.3rem, 3vw, 2rem);
+  padding: clamp(1.15rem, 4vw, 2.7rem);
+  border: 1px solid #e8dfc7;
+  border-radius: 1.4rem;
+  background: radial-gradient(ellipse at 100% 0, #fff1a8, transparent 62%), #fbf8ee;
+}
+.entete-demande-ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.retour-commande.bouton {
+  gap: .55rem;
+  border-color: #dfd6bd;
+  border-radius: 2rem;
+  background: #fff;
+}
+.retour-commande.bouton:hover { border-color: #85680c; background: #fff9db; }
+.retour-commande .icone, .ville-commande .icone { width: 1.05rem; height: 1.05rem; }
+.ville-commande {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: #644d0b;
+  font-size: .79rem;
+  font-weight: 780;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.entete-demande h1 { margin: .85rem 0 .45rem; font-size: clamp(2.15rem, 5.4vw, 4.65rem); letter-spacing: -.055em; }
+.entete-demande h1 span { color: #73560b; }
+.entete-demande p { margin: 0; color: var(--secondaire); font-size: clamp(.95rem, 2vw, 1.08rem); }
+.grille-demande { align-items: start; gap: clamp(.9rem, 2.7vw, 1.6rem); }
+.etapes-demande { display: grid; min-width: 0; gap: 1.15rem; }
+.formulaire .bloc-demande {
+  margin: 0;
+  padding: clamp(.8rem, 2.6vw, 1.25rem);
+  border: 1px solid #e6decb;
+  border-radius: 1.15rem;
+  background: #fffdf8;
+}
+.formulaire .bloc-demande > legend { padding-inline: .5rem; font-size: clamp(1.08rem, 2.4vw, 1.4rem); font-weight: 780; letter-spacing: -.015em; }
 .bloc-demande > div + div, .bloc-adresse > div + div { margin-top: .75rem; }
-.bloc-demande > p:not(:empty) { margin-top: .7rem; }
-.bloc-demande [data-message-trajet]:empty { display: none; }
-.grille-adresses, .choix-moment { display: grid; gap: .75rem; }
-.bloc-adresse { min-width: 0; padding: .8rem; border-radius: .65rem; background: #faf9f5; }
-.bloc-adresse h2 { font-size: 1.05rem; }
-.formulaire select {
+.aide-demande { margin: .65rem 0 0; color: var(--secondaire); font-size: .91rem; line-height: 1.55; }
+.trajet > .aide-demande:first-of-type { margin: 0 0 .9rem; }
+.aide-demande:empty { display: none; }
+.grille-choix, .grille-adresses { display: grid; gap: .65rem; }
+.formulaire .carte-choix {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-width: 0;
+  margin: 0;
+  padding: .65rem .75rem;
+  border: 1px solid #e3dbc6;
+  border-radius: .9rem;
+  background: #fff;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.carte-choix input { flex: 0 0 auto; margin: 0; accent-color: #947008; }
+.carte-choix:hover { border-color: #987623; }
+.carte-choix:has(input:checked) { border-color: #977209; background: #fff3bd; box-shadow: 0 .2rem .65rem #63450418; }
+.carte-choix:focus-within { outline: 2px solid #977209; outline-offset: 2px; }
+.symbole-choix, .symbole-adresse {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.35rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: .7rem;
+  background: #f5ecd0;
+  color: #534112;
+}
+.carte-choix:has(input:checked) .symbole-choix { background: #ffd400; color: #171410; }
+.symbole-choix .icone, .symbole-adresse .icone { width: 1.25rem; height: 1.25rem; }
+.texte-choix { display: grid; gap: .18rem; min-width: 0; font-size: .94rem; line-height: 1.25; }
+.texte-choix small { color: var(--secondaire); font-weight: 500; }
+.bloc-adresse { min-width: 0; padding: .85rem; border: 1px solid #eae3d3; border-radius: .85rem; background: #f7f4eb; }
+.bloc-adresse h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .75rem; font-size: 1.02rem; }
+.formulaire .bloc-demande label:not(.carte-choix) { font-size: .88rem; font-weight: 720; }
+.formulaire .bloc-demande :is(input:not([type="radio"], [type="hidden"]),textarea,select) {
   width: 100%;
   min-height: 46px;
-  padding: .65rem .85rem;
-  border: 1px solid #525252;
-  border-radius: .5rem;
-  background: var(--champ);
+  padding: .62rem .72rem;
+  border: 1px solid #a79e86;
+  border-radius: .6rem;
+  background: #fff;
   color: inherit;
   font: inherit;
 }
+.formulaire .bloc-demande :is(input,textarea,select)[aria-invalid="true"] { border-color: var(--erreur); }
+[data-contact][hidden], [data-commande]:has(input[name=service][value="moto"]:checked) [data-contact] { display: none; }
 .trajet [data-inverser]:not([hidden]) { display: inline-flex; margin-top: .85rem; }
-.trajet [data-inverser][hidden] { display: none; }
-.actions-position:not([hidden]) { display: flex; flex-wrap: wrap; gap: .45rem; }
-.actions-position [hidden], [data-etat-position]:empty { display: none; }
+.trajet [data-inverser][hidden], .actions-position [hidden], [data-etat-position]:empty { display: none; }
+.actions-position:not([hidden]) { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .65rem; }
 [data-etat-position] { margin: .55rem 0 0; }
-.resume-demande { background: #fff7cc; margin-bottom: 0; }
+.resume-demande {
+  margin-bottom: 0;
+  border-color: #3a3220;
+  border-radius: 1.25rem;
+  background: radial-gradient(ellipse at 100% 0, #40341c, transparent 65%), #1a1711;
+  color: #fffaf0;
+  box-shadow: 0 .75rem 1.7rem #20190f20;
+}
+.resume-demande h2 { margin: 0 0 .55rem; font-size: 1.25rem; letter-spacing: -.02em; }
+.resume-demande [data-service-affiche] { margin: 0; color: #ece1c7; }
+.resume-demande .total-demande { margin: .3rem 0 1rem; color: #ffd400; font-size: clamp(1.45rem, 3vw, 2.2rem); font-weight: 825; letter-spacing: -.04em; }
 .resume-demande button { width: 100%; }
-.resume-demande [data-tarif-affiche] { font-size: 1.2rem; font-weight: 750; color: var(--texte); }
-
-@media (min-width: 40rem) {
-  .grille-adresses, .choix-moment { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 60rem) {
+@media (min-width: 40rem) { .grille-adresses, .choix-moment, .grille-choix-paiement { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 49rem) { .grille-choix-service, .grille-choix-paiement { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 61rem) {
   .grille-demande { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
-  .resume-demande { position: sticky; top: 1rem; }
+  .resume-demande { position: sticky; top: var(--hauteur-entete, 5rem); }
 }
+@media (prefers-reduced-motion: reduce) { .carte-choix { transition: none; } }

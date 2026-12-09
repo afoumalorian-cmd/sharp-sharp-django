@@ -12,8 +12,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from backend.livraisons.forms import SERVICES_COMMANDABLES
-from backend.livraisons.models import Livraison
-from backend.livraisons.suivi import contexte_suivi
+from backend.livraisons.detail import afficher_detail
+from backend.livraisons.models import EvaluationCommande, Livraison
+from backend.livraisons.portraits import reponse_portrait
 
 from .forms import ConnexionClientForm, CoordonneesClientForm
 from .google import google_configure
@@ -74,9 +75,9 @@ def accueil(request):
 
 
 DESCRIPTIONS_SERVICES = {
-    Livraison.Service.COLIS: "Envoyez un colis ou des documents à Brazzaville.",
-    Livraison.Service.ACHATS: "Confiez vos achats à un livreur et recevez-les à votre adresse.",
-    Livraison.Service.MOTO: "Demandez une course à moto entre deux adresses.",
+    Livraison.Service.COLIS: "Vos colis et documents, remis à la bonne personne à Brazzaville.",
+    Livraison.Service.ACHATS: "Confiez votre liste à un livreur et recevez vos achats à l’adresse de votre choix.",
+    Livraison.Service.MOTO: "Réservez une moto pour vos déplacements d’un quartier à l’autre.",
 }
 
 
@@ -99,11 +100,25 @@ def mes_commandes(request):
 
 @never_cache
 @espace_client_requis
-@require_safe
+@require_http_methods(["GET", "HEAD", "POST"])
 def detail_commande(request, reference):
     # Une référence valide ne donne aucun droit sur la commande.
-    livraison = get_object_or_404(Livraison, reference=reference, client=request.user)
-    return render(request, "clients/detail_commande.html", contexte_suivi(livraison))
+    livraison = get_object_or_404(
+        Livraison.objects.select_related("livreur"), reference=reference, client=request.user,
+    )
+    return afficher_detail(
+        request, livraison, auteur=EvaluationCommande.Auteur.CLIENT, template="clients/detail_commande.html",
+    )
+
+
+@never_cache
+@espace_client_requis
+@require_safe
+def portrait_livreur(request, reference):
+    livraison = get_object_or_404(
+        Livraison.objects.select_related("livreur"), reference=reference, client=request.user,
+    )
+    return reponse_portrait(livraison.livreur)
 
 
 @never_cache

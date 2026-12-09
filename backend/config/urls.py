@@ -35,6 +35,9 @@ urlpatterns = [
     path("livreur/", views_livreur.mes_courses, name="mes_courses"),
     path("livreur/historique/", views_livreur.historique_livreur, name="historique_livreur"),
     path("livreur/profil/", views_livreur.profil_livreur, name="profil_livreur"),
+    path("livreur/profil/portrait/", views_livreur.mon_portrait, name="portrait_profil_livreur"),
+    path("livreur/profil/photo/modifier/", views_livreur.modifier_portrait, name="modifier_portrait_livreur"),
+    path("livreur/course/<uuid:reference>/", views_livreur.detail_course, name="detail_course_livreur"),
     path(
         "livreur/course/<uuid:reference>/avancer/",
         views_livreur.avancer_course,

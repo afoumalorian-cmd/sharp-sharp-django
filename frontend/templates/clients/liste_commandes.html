@@ -1,26 +1,35 @@
-<div class="groupe-interactif liste-commandes">
-{% for commande in commandes %}
-  <a class="carte commande element-interactif" href="{% url 'clients:detail_commande' commande.reference %}">
-    <div class="entete-commande">
-      <p class="discret">{{ commande.get_service_display }} · <time datetime="{{ commande.creee_le|date:'c' }}">{{ commande.creee_le|date:"j F Y" }}</time></p>
-      <p class="statut">{{ commande.libelle_statut }}</p>
+{% load commandes %}
+{% regroup commandes by creee_le|date:"Y-m-d" as journees %}
+<div class="journal-commandes">
+  {% for jour in journees %}
+    <section aria-labelledby="jour-{{ jour.grouper }}">
+      <h2 class="journal-date" id="jour-{{ jour.grouper }}"><time datetime="{{ jour.grouper }}">{{ jour.list.0.creee_le|date:"l j F Y" }}</time></h2>
+      <ul class="journal-liste">
+        {% for commande in jour.list %}
+          <li>
+            <a class="journal-ligne" href="{% url url_detail commande.reference %}">
+              <span class="service-symbole">{% include "icone.html" with nom=commande.service only %}</span>
+              <span class="journal-contenu">
+                <strong>{{ commande.get_service_display }} <span class="journal-heure">· <time datetime="{{ commande.creee_le|date:'c' }}">{{ commande.creee_le|date:"H:i" }}</time></span></strong>
+                <span class="journal-adresses">{{ commande.adresse_depart }} → {{ commande.adresse_arrivee }}</span>
+                {% if cote_livreur %}
+                  <span class="journal-mode">{% if commande.prevue_pour %}Planifiée{% else %}Maintenant{% endif %}</span>
+                {% endif %}
+              </span>
+              <span class="journal-meta">
+                <span class="badge-commande" data-statut="{{ commande.statut }}">{{ commande.libelle_statut }}</span>
+                {% if commande.prix_fcfa %}<strong>{{ commande.prix_fcfa|prix_commande }} FCFA</strong>{% else %}<span>À confirmer</span>{% endif %}
+                <span class="journal-reference">{{ commande.numero_reference }}</span>
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% empty %}
+    <div class="carte">
+      <p>Aucune commande pour le moment.</p>
+      <a class="bouton bouton-principal" href="{% url 'nouvelle_livraison' %}">Passer une commande</a>
     </div>
-    <div>
-      <h2>{{ commande.adresse_depart }} → {{ commande.adresse_arrivee }}</h2>
-      {% if commande.prevue_pour %}<p class="discret">Prévue le {{ commande.prevue_pour|date:"j F Y à H\hi" }}</p>{% endif %}
-      <dl class="fiche">
-        {% include "horaires_livraison.html" with livraison=commande only %}
-      </dl>
-    </div>
-    <div class="commande-actions">
-      <p class="discret reference">Référence {{ commande.numero_reference }}</p>
-      <span class="bouton">Suivre</span>
-    </div>
-  </a>
-{% empty %}
-  <div class="carte">
-    <p>Aucune commande pour le moment.</p>
-    <a class="bouton bouton-principal" href="{% url 'nouvelle_livraison' %}">Passer une commande</a>
-  </div>
-{% endfor %}
+  {% endfor %}
 </div>
