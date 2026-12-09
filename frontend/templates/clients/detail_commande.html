@@ -1,10 +1,12 @@
 {% extends "base.html" %}
-
+{% load static %}
+{% block ressources %}<link rel="stylesheet" href="{% static 'css/commandes-detail.css' %}">{% endblock %}
 {% block title %}Suivi de commande{% endblock %}
-
+{% block commandes_active %}aria-current="page"{% endblock %}
 {% block contenu %}
-  <a class="lien-retour" href="{% url 'clients:mes_commandes' %}">← Mes commandes</a>
-  <h1>Suivi de commande</h1>
-  {% include "livraison_detail.html" %}
-  <a class="bouton" href="{% url 'clients:detail_commande' livraison.reference %}">Actualiser le suivi</a>
+  <div class="espace-commandes">
+    <a class="lien-retour" href="{% url 'clients:mes_commandes' %}">Retour à mes commandes</a>
+    <h1>Suivi de commande</h1>
+    {% include "livraison_detail.html" %}
+  </div>
 {% endblock %}

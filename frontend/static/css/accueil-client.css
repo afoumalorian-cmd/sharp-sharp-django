@@ -8,7 +8,9 @@
   color: #fff;
 }
 .texte-banniere-services { align-self: center; padding: clamp(1.35rem, 5vw, 4.5rem); }
-.banniere-services h1 { font-size: clamp(2.6rem, 5.3vw, 4.8rem); margin-bottom: 1rem; }
+.banniere-services h1 { font-size: clamp(2.6rem, 5.3vw, 4.8rem); margin-bottom: 1rem; letter-spacing: -.055em; }
+.banniere-services h1 span { color: #ffd400; }
+.texte-banniere-services .bouton { border-radius: 2rem; padding-inline: 1.25rem; }
 .banniere-services p:not(.surtitre) { max-width: 39ch; color: #e2ddcc; margin-bottom: 1.35rem; }
 .banniere-services .surtitre { color: #ffd400; }
 .diaporama-accueil {
@@ -70,7 +72,7 @@
   overflow: hidden;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
-  background: #faf9f5;
+  background: #fcfaf4;
   color: var(--texte);
   text-decoration: none;
 }
@@ -86,10 +88,40 @@
 .contenu-service {
   position: relative;
   flex: 1;
-  padding: 1.15rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .75rem;
+  padding: clamp(.85rem, 2.3vw, 1.25rem);
 }
 .tuile-service:hover, .tuile-service:focus-visible { background: #fff7cc; border-color: #9c7800; }
-.tuile-service p { margin: 0; color: var(--secondaire); }
+.contenu-service h3 { margin: .1rem 0 .35rem; font-size: clamp(1.05rem, 2.2vw, 1.3rem); letter-spacing: -.025em; }
+.tuile-service p { margin: 0; color: var(--secondaire); font-size: .93rem; line-height: 1.52; }
+.icone-service-accueil {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .82rem;
+  background: #ffe77a;
+  color: #33270a;
+}
+.icone-service-accueil .icone { width: 1.4rem; height: 1.4rem; }
+.titre-accueil-section {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  font-weight: 820;
+  letter-spacing: -.038em;
+}
+.titre-accueil-section::before {
+  content: "";
+  flex: 0 0 .24rem;
+  height: .85em;
+  border-radius: .25rem;
+  background: #c89b0d;
+}
 .section-restaurants { min-width: 0; }
 .section-restaurants .discret { margin: .4rem 0 0; }
 .actions-galerie:not([hidden]) { display: flex; gap: .5rem; }

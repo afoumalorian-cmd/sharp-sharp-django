@@ -57,11 +57,14 @@ class HorairesLivraisonTests(TestCase):
                 self.assertEqual(course.statut, Livraison.Statut.LIVREE)
                 self.assertEqual(course.remise_le, fin)
 
-                for parcours in ("mes_courses", "historique_livreur"):
-                    self.verifier_affichage(reverse(parcours), libelle_fin)
+                detail_livreur = reverse("detail_course_livreur", args=[course.reference])
+                self.assertContains(self.client.get(reverse("mes_courses")), detail_livreur)
+                self.assertContains(self.client.get(reverse("historique_livreur")), detail_livreur)
+                self.verifier_affichage(detail_livreur, libelle_fin)
                 self.client.force_login(self.compte)
-                self.verifier_affichage(reverse("clients:mes_commandes"), libelle_fin)
-                self.verifier_affichage(reverse("clients:detail_commande", args=[course.reference]), libelle_fin)
+                detail_client = reverse("clients:detail_commande", args=[course.reference])
+                self.assertContains(self.client.get(reverse("clients:mes_commandes")), detail_client)
+                self.verifier_affichage(detail_client, libelle_fin)
 
     def verifier_affichage(self, url, libelle_fin):
         reponse = self.client.get(url)

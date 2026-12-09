@@ -1,10 +1,27 @@
+from django import forms
 from django.contrib import admin, messages
+from django.utils import timezone
 
-from .models import Livraison, Livreur
+from .models import EvaluationCommande, Livraison, Livreur
+from .portraits import FichierPortrait
+
+
+class LivreurAdminForm(forms.ModelForm):
+    photo = FichierPortrait(required=False)
+
+    class Meta:
+        model = Livreur
+        fields = "__all__"
+
+    def save(self, commit=True):
+        if "photo" in self.changed_data:
+            self.instance.photo_modifiee_le = timezone.now()
+        return super().save(commit=commit)
 
 
 @admin.register(Livreur)
 class LivreurAdmin(admin.ModelAdmin):
+    form = LivreurAdminForm
     list_display = ("nom", "numero_equipement", "date_entree")
     search_fields = ("nom", "telephone")
     readonly_fields = ("numero_equipement",)
@@ -12,6 +29,17 @@ class LivreurAdmin(admin.ModelAdmin):
     @admin.display(description="Numéro d’équipement", ordering="pk")
     def numero_equipement(self, livreur):
         return livreur.numero_equipement if livreur else None
+
+
+@admin.register(EvaluationCommande)
+class EvaluationCommandeAdmin(admin.ModelAdmin):
+    list_display = ("commande", "auteur", "note", "livreur", "client", "creee_le")
+    list_filter = ("auteur", "note")
+    list_select_related = ("commande", "livreur", "client")
+    readonly_fields = ("commande", "auteur", "note", "commentaire", "livreur", "client", "creee_le")
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(Livraison)
@@ -27,6 +55,7 @@ class LivraisonAdmin(admin.ModelAdmin):
         "statut",
         "livreur",
         "prix_fcfa",
+        "mode_paiement",
         "creee_le",
         "prevue_pour",
     )

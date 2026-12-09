@@ -159,7 +159,7 @@ class LivraisonFormTests(TestCase):
             {"service", "depart", "arrivee", "telephone", "instructions", "moment",
              "quartier_depart", "quartier_arrivee", "repere_depart", "repere_arrivee",
              "nom_contact", "categorie_colis", "prevue_pour", "latitude_depart",
-             "longitude_depart", "latitude_arrivee", "longitude_arrivee"},
+             "longitude_depart", "latitude_arrivee", "longitude_arrivee", "mode_paiement"},
         )
 
     def test_construction_livraison_depuis_formulaire(self):

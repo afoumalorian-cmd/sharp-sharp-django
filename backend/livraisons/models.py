@@ -9,6 +9,8 @@ from django.utils import timezone
 
 class Livreur(models.Model):
     nom = models.CharField("Nom complet", max_length=120)
+    photo = models.ImageField("Photo de profil", upload_to="portraits/", blank=True)
+    photo_modifiee_le = models.DateTimeField("Dernier changement de photo", null=True, blank=True, editable=False)
     telephone = models.CharField("téléphone", max_length=13, blank=True)
     date_entree = models.DateField("Date d’entrée", default=timezone.localdate, null=True, blank=True)
     compte = models.OneToOneField(
@@ -47,9 +49,14 @@ class Livraison(models.Model):
         RECUPEREE = "recuperee", "Colis récupéré"
         EN_LIVRAISON = "en_livraison", "En livraison"
         LIVREE = "livree", "Livrée"
+        ANNULEE = "annulee", "Annulée"
         INCIDENT = "incident", "Incident signalé"
         RETOUR = "retour", "Retour à effectuer"
         RETOURNEE = "retournee", "Retournée"
+
+    class Paiement(models.TextChoices):
+        ESPECES = "especes", "Espèces"
+        MOBILE = "mobile", "Mobile Money"
 
     class CategorieColis(models.TextChoices):
         DOCUMENTS = "documents", "Documents"
@@ -94,6 +101,7 @@ class Livraison(models.Model):
     telephone = models.CharField(
         "Téléphone du destinataire",
         max_length=24,
+        blank=True,
         validators=[
             RegexValidator(
                 r"\A(?:\+242[ .-]*)?(?:[0-9][ .-]*){8}[0-9]\Z",
@@ -103,6 +111,7 @@ class Livraison(models.Model):
     )
     instructions = models.TextField("Précisions", blank=True, max_length=1000)
     prix_fcfa = models.PositiveIntegerField("Prix en FCFA")
+    mode_paiement = models.CharField("Mode de paiement", max_length=12, choices=Paiement.choices, blank=True)
     creee_le = models.DateTimeField("Créée le", auto_now_add=True)
     prise_en_charge_le = models.DateTimeField("Prise en charge réelle", null=True, blank=True, editable=False)
     remise_le = models.DateTimeField("Remise ou fin réelle", null=True, blank=True, editable=False)
@@ -213,7 +222,33 @@ class Livraison(models.Model):
                 "statut": "Passez la commande à « Livreur affecté » pour enregistrer l’affectation."
             })
 
-        if self.statut and self.statut != self.Statut.RECUE and not self.livreur_id:
+        if self.statut and self.statut not in (self.Statut.RECUE, self.Statut.ANNULEE) and not self.livreur_id:
             raise ValidationError({
                 "livreur": "Sélectionnez un livreur pour ce statut."
             })
+
+
+class EvaluationCommande(models.Model):
+    class Auteur(models.TextChoices):
+        CLIENT = "client", "Client"
+        LIVREUR = "livreur", "Livreur"
+
+    commande = models.ForeignKey(Livraison, on_delete=models.CASCADE, related_name="evaluations")
+    # Conserver les personnes effectivement évaluées si une affectation est corrigée.
+    client = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    livreur = models.ForeignKey(Livreur, on_delete=models.CASCADE)
+    auteur = models.CharField(max_length=8, choices=Auteur.choices)
+    note = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    commentaire = models.TextField("Commentaire privé", max_length=1000, blank=True)
+    creee_le = models.DateTimeField("Créée le", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "évaluation de commande"
+        verbose_name_plural = "évaluations de commandes"
+        constraints = [
+            models.UniqueConstraint(fields=["commande", "auteur"], name="note_unique_par_commande_et_role"),
+            models.CheckConstraint(condition=models.Q(note__gte=1, note__lte=5), name="note_commande_entre_1_et_5"),
+        ]
+
+    def __str__(self):
+        return f"{self.commande.numero_reference} — {self.get_auteur_display()} — {self.note}/5"

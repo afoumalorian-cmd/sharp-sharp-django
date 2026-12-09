@@ -88,4 +88,5 @@ class PositionsCommandeTests(TestCase):
         self.client.force_login(self.autre_livreur.compte)
         self.assertNotContains(self.client.get(reverse("mes_courses")), "openstreetmap.org")
         self.client.force_login(self.livreur.compte)
-        self.assertContains(self.client.get(reverse("mes_courses")), "Voir le départ sur la carte")
+        detail_livreur = reverse("detail_course_livreur", args=[commande.reference])
+        self.assertContains(self.client.get(detail_livreur), "Voir le départ sur la carte")

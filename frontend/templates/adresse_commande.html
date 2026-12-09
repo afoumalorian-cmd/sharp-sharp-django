@@ -1,5 +1,5 @@
 <div class="bloc-adresse element-interactif" data-position>
-  <h2>{{ titre }}</h2>
+  <h2><span class="symbole-adresse">{% include "icone.html" with nom=icone_adresse only %}</span>{{ titre }}</h2>
   <div>{{ voie.as_field_group }}</div>
   <div>{{ quartier.as_field_group }}</div>
   <div>{{ repere.as_field_group }}</div>

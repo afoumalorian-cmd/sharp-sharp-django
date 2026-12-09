@@ -10,16 +10,19 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.db.models.functions import Coalesce
 from django.http import Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.timesince import timesince
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from .code_remise import code_pour_livraison
-from .forms import FiltresHistoriqueLivreurForm, InscriptionLivreurForm, ProfilLivreurForm
-from .models import Livraison, Livreur
-from .suivi import formater_prix
+from .detail import afficher_detail
+from .forms import (
+    FiltresHistoriqueLivreurForm, InscriptionLivreurForm, PortraitLivreurForm, ProfilLivreurForm,
+)
+from .models import EvaluationCommande, Livraison, Livreur
+from .portraits import prochaine_modification, remplacer_portrait, reponse_portrait
 
 
 MAX_TENTATIVES = 5
@@ -51,7 +54,7 @@ def inscription(request):
         return redirect("mes_courses")
     compte_existant = hasattr(request.user, "profil_client")
     classe_formulaire = ProfilLivreurForm if compte_existant else InscriptionLivreurForm
-    form = classe_formulaire(request.POST if request.method == "POST" else None)
+    form = classe_formulaire(request.POST, request.FILES) if request.method == "POST" else classe_formulaire()
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             compte = request.user if compte_existant else form.save()
@@ -59,6 +62,8 @@ def inscription(request):
                 compte=compte, defaults={
                     "nom": form.cleaned_data["nom"],
                     "telephone": form.cleaned_data["telephone"],
+                    "photo": form.cleaned_data["photo"] or "",
+                    "photo_modifiee_le": timezone.now() if form.cleaned_data["photo"] else None,
                 },
             )
         if not compte_existant:
@@ -99,48 +104,78 @@ def profil_livreur(request):
             anciennete = timesince(livreur.date_entree, aujourd_hui)
         elif livreur.date_entree == aujourd_hui:
             anciennete = "Moins d’un jour"
+    renouvelable_le = prochaine_modification(livreur)
+    photo_bloquee = renouvelable_le is not None and renouvelable_le > timezone.now()
     return render(request, "profil_livreur.html", {
         "livreur": livreur,
         "anciennete": anciennete,
+        "renouvelable_le": renouvelable_le if photo_bloquee else None,
+        "formulaire_photo": None if photo_bloquee else PortraitLivreurForm(),
     })
 
 
 @never_cache
 @login_required(login_url="connexion_livreur")
 @require_safe
+def mon_portrait(request):
+    return reponse_portrait(livreur_du_compte(request.user))
+
+
+@never_cache
+@login_required(login_url="connexion_livreur")
+@require_POST
+def modifier_portrait(request):
+    livreur = livreur_du_compte(request.user)
+    renouvelable_le = prochaine_modification(livreur)
+    if renouvelable_le and renouvelable_le > timezone.now():
+        messages.error(request, "Vous pourrez changer votre photo à la date indiquée sur votre profil.")
+        return redirect("profil_livreur")
+
+    formulaire = PortraitLivreurForm(request.POST, request.FILES)
+    if not formulaire.is_valid():
+        for erreur in formulaire.errors.get("photo", ()):
+            messages.error(request, erreur)
+    elif remplacer_portrait(livreur, formulaire.cleaned_data["photo"]):
+        messages.success(request, "Votre photo de profil a été enregistrée.")
+    else:
+        messages.error(request, "Un changement de photo est déjà enregistré pour cette période.")
+    return redirect("profil_livreur")
+
+
+@never_cache
+@login_required(login_url="connexion_livreur")
+@require_safe
 def mes_courses(request):
-    livraisons = courses_du_livreur(request.user).order_by("-creee_le")
-    courses = []
+    livraisons = courses_du_livreur(request.user).order_by("-creee_le", "-pk")
+    page = Paginator(livraisons, 10).get_page(request.GET.get("page"))
+    return render(request, "espace_livreur.html", {"page": page})
 
-    for livraison in livraisons:
-        remise = livraison.statut == Livraison.Statut.EN_LIVRAISON
-        remise_bloquee = (
-            remise and livraison.tentatives_code_remise >= MAX_TENTATIVES
-        )
-        action = ETAPES_SUIVANTES.get(livraison.statut)
-        planifiee = (livraison.statut == Livraison.Statut.AFFECTEE and livraison.prevue_pour
-                     and livraison.prevue_pour > timezone.now())
-        if planifiee:
-            action = None
-        if action and livraison.service == Livraison.Service.MOTO and livraison.statut in LIBELLES_MOTO:
-            action = (action[0], LIBELLES_MOTO[livraison.statut])
-        courses.append({
-            "livraison": livraison,
-            "action": action,
-            "planifiee": planifiee,
-            "remise": remise,
-            "statut_incident": livraison.statut == Livraison.Statut.INCIDENT,
-            "remise_bloquee": remise_bloquee,
-        })
 
-    return render(
-        request,
-        "espace_livreur.html",
-        {
-            "courses": courses,
-            "motifs_incident": Livraison.MotifIncident.choices,
-        },
+def actions_de_la_course(livraison):
+    remise = livraison.statut == Livraison.Statut.EN_LIVRAISON
+    remise_bloquee = remise and livraison.tentatives_code_remise >= MAX_TENTATIVES
+    planifiee = (
+        livraison.statut == Livraison.Statut.AFFECTEE
+        and livraison.prevue_pour
+        and livraison.prevue_pour > timezone.now()
     )
+    etape = ETAPES_SUIVANTES.get(livraison.statut)
+    action = None
+    if etape and not planifiee and not remise_bloquee:
+        action = etape[1]
+        if livraison.service == Livraison.Service.MOTO:
+            action = LIBELLES_MOTO.get(livraison.statut, action)
+    incident = livraison.statut == Livraison.Statut.INCIDENT
+    if not (action or remise or planifiee or incident):
+        return None
+    return {
+        "action": action,
+        "planifiee": planifiee,
+        "remise": remise,
+        "remise_bloquee": remise_bloquee,
+        "incident": incident,
+        "motifs_incident": Livraison.MotifIncident.choices,
+    }
 
 
 @never_cache
@@ -158,13 +193,28 @@ def historique_livreur(request):
             courses = courses.filter(prevue_pour__isnull=prise_en_charge == "maintenant")
 
     page = Paginator(courses, 10).get_page(request.GET.get("page"))
-    lignes = [
-        (course, formater_prix(course.prix_fcfa) if course.prix_fcfa else "")
-        for course in page
-    ]
     return render(request, "historique_livreur.html", {
-        "page": page, "lignes": lignes, "filtres": filtres,
+        "page": page, "filtres": filtres,
     })
+
+
+@never_cache
+@login_required(login_url="connexion_livreur")
+@require_http_methods(["GET", "HEAD", "POST"])
+def detail_course(request, reference):
+    livraison = get_object_or_404(
+        courses_du_livreur(request.user).select_related("client", "livreur"), reference=reference,
+    )
+    return afficher_detail(
+        request, livraison, auteur=EvaluationCommande.Auteur.LIVREUR, template="detail_course_livreur.html",
+        actions_course=actions_de_la_course(livraison),
+    )
+
+
+def retour_action_livreur(request, reference):
+    if request.POST.get("depuis_detail") == "1":
+        return redirect("detail_course_livreur", reference=reference)
+    return redirect("mes_courses")
 
 
 @never_cache
@@ -179,7 +229,7 @@ def avancer_course(request, reference):
     etape = ETAPES_SUIVANTES.get(statut_attendu)
     if etape is None:
         messages.warning(request, "Cette action n’est plus disponible.")
-        return redirect("mes_courses")
+        return retour_action_livreur(request, reference)
 
     # Vérifie le statut et l’affectation au moment de l’écriture.
     course = courses.filter(statut=statut_attendu)
@@ -190,7 +240,7 @@ def avancer_course(request, reference):
         code_saisi = request.POST.get("code_remise", "").strip()
         if not re.fullmatch(r"[0-9]{6}", code_saisi):
             messages.warning(request, "Saisis le code de remise à six chiffres.")
-            return redirect("mes_courses")
+            return retour_action_livreur(request, reference)
 
         course = course.filter(tentatives_code_remise__lt=MAX_TENTATIVES)
 
@@ -204,7 +254,7 @@ def avancer_course(request, reference):
 
             if tentative_comptee:
                 messages.error(request, "Code de remise incorrect.")
-                return redirect("mes_courses")
+                return retour_action_livreur(request, reference)
 
             # La cinquième erreur déclenche automatiquement un incident.
             incident_declenche = course.filter(
@@ -228,7 +278,7 @@ def avancer_course(request, reference):
                     "La course a changé ou la validation est bloquée.",
                 )
 
-            return redirect("mes_courses")
+            return retour_action_livreur(request, reference)
 
     # Enregistrer l’heure réelle dans la même écriture que la transition.
     changements = {"statut": etape[0]}
@@ -242,7 +292,7 @@ def avancer_course(request, reference):
     else:
         messages.warning(request, "La course a changé ou la validation est bloquée.")
 
-    return redirect("mes_courses")
+    return retour_action_livreur(request, reference)
 
 
 @never_cache
@@ -256,7 +306,7 @@ def signaler_incident(request, reference):
     motif = request.POST.get("motif")
     if motif not in Livraison.MotifIncident.values:
         messages.error(request, "Sélectionne un motif d’incident.")
-        return redirect("mes_courses")
+        return retour_action_livreur(request, reference)
 
     # L’affectation et le statut sont vérifiés au moment de l’écriture.
     if courses.filter(statut=Livraison.Statut.EN_LIVRAISON).update(
@@ -271,4 +321,4 @@ def signaler_incident(request, reference):
     else:
         messages.warning(request, "La course a changé. Vérifie son statut actuel.")
 
-    return redirect("mes_courses")
+    return retour_action_livreur(request, reference)

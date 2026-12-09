@@ -258,7 +258,7 @@ class ValidationCodeRemiseTests(TestCase):
         for _ in range(5):
             self.soumettre_code(self.code_incorrect)
 
-        response = self.client.get(reverse("mes_courses"))
+        response = self.client.get(reverse("detail_course_livreur", args=[self.livraison.reference]))
 
         self.assertNotContains(
             response,

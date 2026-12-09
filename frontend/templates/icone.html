@@ -12,6 +12,29 @@
   {% elif nom == "commandes" %}
     <rect x="5.5" y="4.5" width="13" height="16" rx="2"/>
     <path d="M9 4.5V3h6v1.5M9 10h6M9 14h6"/>
+  {% elif nom == "colis" or nom == "documents" %}
+    <path d="m3.3 7 8.7-4.3L20.7 7v10L12 21.3 3.3 17zM3.3 7 12 11.4 20.7 7M12 11.4v9.9M7.6 4.9l8.8 4.3"/>
+  {% elif nom == "achats" %}
+    <path d="M5 8h14l1.5 12H3.5zM9 10V6.4a3 3 0 0 1 6 0V10"/>
+  {% elif nom == "moto" %}
+    <circle cx="5.5" cy="16.5" r="3.3"/>
+    <circle cx="18.5" cy="16.5" r="3.3"/>
+    <path d="M18.5 16.5 15 7h3m-6 3H9l-3.5 6.5h7.2l2.2-4.2M6.5 10H9"/>
+  {% elif nom == "especes" %}
+    <rect x="2.5" y="5.5" width="19" height="13" rx="2"/>
+    <circle cx="12" cy="12" r="2.6"/>
+    <path d="M5.5 9.5h1.7m9.6 5h1.7"/>
+  {% elif nom == "mobile" %}
+    <rect x="6" y="2.5" width="12" height="19" rx="2.5"/>
+    <path d="M10 5h4m-5 7 2 2 4-4m-4 8.5h2"/>
+  {% elif nom == "paiement" %}
+    <path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1zM21 12h-5a2 2 0 0 0 0 4h5"/>
+  {% elif nom == "depart" %}
+    <circle cx="12" cy="12" r="7"/>
+    <circle cx="12" cy="12" r="2.5"/>
+  {% elif nom == "arrivee" %}
+    <path d="M19 10a7 7 0 0 0-14 0c0 5 7 11 7 11s7-6 7-11z"/>
+    <circle cx="12" cy="10" r="2.25"/>
   {% elif nom == "profil" %}
     <circle cx="12" cy="8" r="3.3"/>
     <path d="M5 20v-1a7 5 0 0 1 14 0v1"/>

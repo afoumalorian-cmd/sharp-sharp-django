@@ -10,19 +10,22 @@
   <link rel="stylesheet" href="{% static 'css/entete-fixe.css' %}">
   <link rel="stylesheet" href="{% static 'css/interactions.css' %}">
   <script defer src="{% static 'js/interactions.js' %}"></script>
-  {% if user.profil_client %}
-    {% include "surveillance_session.html" with connexion="clients:connexion" %}
-  {% else %}
-    {% include "surveillance_session.html" with connexion="connexion_livreur" %}
-  {% endif %}
+  {% block surveillance_site %}
+    {% if user.profil_client %}
+      {% include "surveillance_session.html" with connexion="clients:connexion" %}
+    {% else %}
+      {% include "surveillance_session.html" with connexion="connexion_livreur" %}
+    {% endif %}
+  {% endblock %}
 </head>
 <body>
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
   <header class="entete-site entete-fixe">
     <div class="conteneur barre">
-      <a class="marque" href="{% url 'accueil' %}">
+      <a class="marque" href="{% block lien_marque %}{% url 'accueil' %}{% endblock %}">
         <span class="marque-signe" aria-hidden="true">ϟ</span> Sharp Sharp
       </a>
+      {% block navigation_site %}
       <nav class="navigation{% if user.profil_client %} navigation-client groupe-interactif{% endif %}" aria-label="Navigation principale">
         {% if user.profil_client %}
           <a class="navigation-lien element-interactif" href="{% url 'clients:accueil' %}" {% block accueil_active %}{% endblock %}>
@@ -41,6 +44,7 @@
           <a href="{% url 'connexion_livreur' %}">Connexion livreur</a>
         {% endif %}
       </nav>
+      {% endblock %}
     </div>
   </header>
 

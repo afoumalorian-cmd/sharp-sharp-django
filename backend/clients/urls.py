@@ -15,6 +15,7 @@ urlpatterns = [
     # Historique des commandes du compte connecté.
     path("commandes/", views.mes_commandes, name="mes_commandes"),
     path("commandes/<uuid:reference>/", views.detail_commande, name="detail_commande"),
+    path("commandes/<uuid:reference>/portrait/", views.portrait_livreur, name="portrait_livreur"),
     # Page du compte client connecté.
     path("compte/", views.mon_compte, name="mon_compte"),
     path("compte/modifier/", views.modifier_profil, name="modifier_profil"),

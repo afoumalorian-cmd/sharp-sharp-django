@@ -5,7 +5,7 @@
 {% block accueil_active %}aria-current="page"{% endblock %}
 {% block action_navigation %}{% endblock %}
 {% block ressources %}
-  <link rel="stylesheet" href="{% static 'css/accueil-client.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/accueil-client.css' %}?v=3">
   <script defer src="{% static 'js/accueil-client.js' %}?v=2"></script>
 {% endblock %}
 
@@ -14,15 +14,15 @@
     <section class="banniere-services" aria-labelledby="titre-accueil">
       <div class="texte-banniere-services">
         <p class="surtitre"><span aria-hidden="true"></span> Brazzaville, République du Congo</p>
-        <h1 id="titre-accueil">On s’occupe<br>du trajet.</h1>
-        <p>Un colis à envoyer, des achats à faire ou une course à moto ? Choisissez votre service pour démarrer.</p>
+        <h1 id="titre-accueil">On s’occupe<br><span>du trajet.</span></h1>
+        <p>Livrez un colis, faites vos achats ou réservez une moto à Brazzaville.</p>
         <a class="bouton bouton-principal" href="#services">Voir les services</a>
       </div>
       {% include "clients/diaporama_accueil.html" %}
     </section>
 
     <section id="services" aria-labelledby="titre-services">
-      <h2 id="titre-services">Nos services</h2>
+      <h2 class="titre-accueil-section" id="titre-services">Nos services</h2>
       <div class="grille-services groupe-interactif">
         {% for service, description in services %}
           <a class="tuile-service element-interactif" href="{% url 'nouvelle_livraison' %}?service={{ service.value }}">
@@ -31,8 +31,11 @@
                    alt="" width="720" height="480" loading="lazy" decoding="async">
             </div>
             <div class="contenu-service">
-              <h3>{{ service.label }}</h3>
-              <p>{{ description }}</p>
+              <span class="icone-service-accueil">{% include "icone.html" with nom=service.value only %}</span>
+              <div>
+                <h3>{{ service.label }}</h3>
+                <p>{{ description }}</p>
+              </div>
             </div>
           </a>
         {% endfor %}
@@ -42,8 +45,8 @@
     <section class="section-restaurants" aria-labelledby="titre-restaurants" data-galerie>
       <div class="entete-section">
         <div>
-          <h2 id="titre-restaurants">Restaurants</h2>
-          <p class="discret">Quelques inspirations gourmandes. La commande de repas viendra dans une prochaine version.</p>
+          <h2 class="titre-accueil-section" id="titre-restaurants">Restaurants</h2>
+          <p class="discret">Un aperçu des saveurs à retrouver bientôt en livraison.</p>
         </div>
         {% include "clients/commandes_galerie.html" with piste="galerie-restaurants" only %}
       </div>
@@ -61,7 +64,7 @@
 
     <section class="section-restaurants" aria-labelledby="titre-commerces" data-galerie>
       <div class="entete-section">
-        <h2 id="titre-commerces">Pharmacies, boutiques et autres</h2>
+        <h2 class="titre-accueil-section" id="titre-commerces">Pharmacies, boutiques et autres</h2>
         {% include "clients/commandes_galerie.html" with piste="galerie-commerces" only %}
       </div>
       <ul class="galerie-restaurants" id="galerie-commerces" data-piste tabindex="0" role="list" aria-labelledby="titre-commerces">

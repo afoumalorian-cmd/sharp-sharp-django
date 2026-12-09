@@ -286,7 +286,7 @@ class IncidentLivraisonTests(TestCase):
 
     def test_formulaire_incident_visible_en_livraison(self):
         response = self.client.get(
-            reverse("mes_courses"),
+            reverse("detail_course_livreur", args=[self.livraison.reference]),
         )
 
         self.assertContains(
@@ -319,10 +319,8 @@ class IncidentLivraisonTests(TestCase):
             "Incident signalé",
         )
 
-        self.assertContains(
-            response,
-            "Adresse introuvable",
-        )
+        detail = self.client.get(reverse("detail_course_livreur", args=[self.livraison.reference]))
+        self.assertContains(detail, "Adresse introuvable")
 
     def test_confirmation_remise_absente_pendant_incident(self):
         response = self.signaler_incident(

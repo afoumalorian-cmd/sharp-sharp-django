@@ -3,15 +3,17 @@ const formulaire = document.querySelector("[data-commande]");
 
 if (formulaire) {
   const contexte = {
-    colis: ["Envoyez un colis ou des documents.", "Précisions (facultatif)"],
-    achats: ["Indiquez le magasin au départ et l’adresse de livraison à l’arrivée.", "Articles à acheter"],
-    moto: ["Indiquez le point de prise en charge et la destination du passager.", "Précisions (facultatif)"],
+    colis: ["D’un quartier à l’autre, confiez-nous vos colis et documents.", "Note pour le livreur (facultative)"],
+    achats: ["Indiquez le magasin au départ et votre adresse pour la livraison.", "Liste des articles à acheter"],
+    moto: ["Choisissez votre point de rendez-vous et votre destination.", "Note pour le pilote (facultative)"],
   };
   const champs = formulaire.elements;
   const description = formulaire.querySelector("[data-service-description]");
   const categorie = formulaire.querySelector("[data-categorie]");
   const planification = formulaire.querySelector("[data-planification]");
   const tarif = formulaire.querySelector("[data-tarif-affiche]");
+  const serviceAffiche = formulaire.querySelector("[data-service-affiche]");
+  const contact = formulaire.querySelector("[data-contact]");
   const inverser = formulaire.querySelector("[data-inverser]");
   const messageTrajet = formulaire.querySelector("[data-message-trajet]");
   const envoyer = formulaire.querySelector("button[type=submit]");
@@ -86,6 +88,11 @@ if (formulaire) {
     champs.instructions.required = service.value === "achats";
     categorie.hidden = service.value !== "colis";
     champs.categorie_colis.disabled = categorie.hidden;
+    contact.hidden = service.value === "moto";
+    champs.nom_contact.disabled = contact.hidden;
+    champs.telephone.disabled = contact.hidden;
+    champs.telephone.required = !contact.hidden;
+    serviceAffiche.textContent = service.dataset.libelle;
     tarif.textContent = service.dataset.tarif;
   }
 

@@ -5,7 +5,7 @@
 {% block contenu %}
   <div class="contenu-etroit authentification">
     <h1>{% if compte_existant %}Créer un profil livreur{% else %}Créer un compte {% if livreur %}livreur{% else %}client{% endif %}{% endif %}</h1>
-    <form class="carte formulaire" method="post">
+    <form class="carte formulaire" method="post"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>
       {% csrf_token %}
       {{ form.as_div }}
       <button class="bouton bouton-principal" type="submit">{% if compte_existant %}Créer mon profil{% else %}Créer mon compte{% endif %}</button>

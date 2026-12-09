@@ -1,18 +1,32 @@
 {% extends "livreur_base.html" %}
+{% load static %}
+{% block ressources_livreur %}<link rel="stylesheet" href="{% static 'css/profil-client.css' %}">{% endblock %}
 
 {% block titre %}Mon profil livreur{% endblock %}
 {% block profil_actif %}aria-current="page"{% endblock %}
 
 {% block contenu %}
+  <div class="page-profil">
   <h1>Mon profil</h1>
 
-  <section class="card profil-identification" aria-labelledby="titre-equipement">
-    <h2 id="titre-equipement">Numéro d’équipement</h2>
-    <p class="profil-numero">{{ livreur.numero_equipement }}</p>
-    <p class="muted">Ce numéro doit être visible sur votre équipement Sharp Sharp.</p>
+  <section class="banniere-profil" aria-label="Identité du livreur">
+    {% if livreur.photo %}
+      <img class="avatar-profil avatar-livreur" src="{% url 'portrait_profil_livreur' %}" width="68" height="68" alt="">
+    {% else %}
+      <span class="avatar-profil" aria-hidden="true">{{ livreur.nom|slice:":1"|upper }}</span>
+    {% endif %}
+    <div class="identite-profil">
+      <h2>{{ livreur.nom }}</h2>
+      <p>Numéro d’équipement <strong>{{ livreur.numero_equipement }}</strong></p>
+      <p>Affichez ce numéro sur votre équipement Sharp Sharp.</p>
+    </div>
+    {% if formulaire_photo %}
+      <a class="bouton bouton-principal" href="#photo-livreur">{% if livreur.photo %}Modifier ma photo{% else %}Ajouter une photo{% endif %}</a>
+    {% endif %}
   </section>
 
-  <section class="card" aria-labelledby="titre-informations">
+  <div class="sections-profil">
+  <section class="carte" aria-labelledby="titre-informations">
     <h2 id="titre-informations">Mes informations</h2>
     <dl class="profil-informations">
       <div>
@@ -46,6 +60,27 @@
         <dd>{{ anciennete|default:"À confirmer" }}</dd>
       </div>
     </dl>
-    <p class="profil-aide muted">Pour corriger ces informations, <a href="{{ contact_site.whatsapp }}">contactez l’équipe Sharp Sharp</a>.</p>
+    <p class="discret">Pour corriger ces informations, <a href="{{ contact_site.whatsapp }}">contactez l’équipe Sharp Sharp</a>.</p>
   </section>
+
+  <section class="carte" id="photo-livreur" aria-labelledby="titre-photo">
+    <h2 id="titre-photo">Photo de profil</h2>
+    {% if renouvelable_le %}
+      <p class="discret">Prochain changement possible le
+        <time datetime="{{ renouvelable_le|date:'c' }}">{{ renouvelable_le|date:"j F Y à H\hi" }}</time>, heure de Brazzaville.</p>
+    {% else %}
+      <p class="discret">JPEG, PNG ou WebP, 5 Mo maximum. Après un dépôt, la photo peut être remplacée au bout de 30 jours.</p>
+      <form class="formulaire" enctype="multipart/form-data" method="post" action="{% url 'modifier_portrait_livreur' %}">
+        {% csrf_token %}
+        {{ formulaire_photo.as_div }}
+        <button class="bouton bouton-principal" type="submit">{% if livreur.photo %}Changer la photo{% else %}Ajouter ma photo{% endif %}</button>
+      </form>
+    {% endif %}
+    <form class="deconnexion-profil" method="post" action="{% url 'deconnexion_livreur' %}">
+      {% csrf_token %}
+      <button class="bouton" type="submit">Se déconnecter</button>
+    </form>
+  </section>
+  </div>
+  </div>
 {% endblock %}
